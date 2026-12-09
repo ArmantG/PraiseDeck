@@ -1,22 +1,71 @@
 # PraiseDeck
 
-PraiseDeck is a desktop presentation operator app for church services. It combines a SvelteKit 3/Svelte 5 operator UI with Electron, local SQLite storage, service planning, song and Bible content, media playback, and a separate live output window.
+PraiseDeck is a free desktop church presentation app built with SvelteKit, Svelte 5, Electron, and local SQLite storage.
 
-## Current Feature Set
+## About This Project
 
-- Saved service plans with songs, Bible passages, custom slide groups, and media items.
-- Separate operator and live output windows, including display selection, fullscreen, blank, hide, freeze, logo, and test pattern modes.
-- Song library with reusable sections and service snapshots.
-- Bible XML import for Zefania, OSIS, OpenSong, and simple lowercase Bible XML formats.
-- Bible reference search for verse ranges and chapter references such as `John 3`, `John 3:16`, `Jn 3.16`, `Matt 5:1-12`, and `Psalm 23`.
-- Media library for images, video, and audio, including relinking, missing-file readiness checks, and subtitle support for SRT/WebVTT.
-- Presenter notes with a private reading view and a countdown, plus service-specific slide editing and side-by-side cue and live previews.
-- Readiness checks, diagnostics export, database backup/restore, design asset import/export, and desktop packaging for macOS, Windows, legacy Windows, and Linux.
+PraiseDeck was built to solve a personal need and is shared freely for anyone who wants to use it or build on it. It isn't the flashiest presentation app out there, and there's probably not going to be heavy ongoing development—it's just functional, straightforward, and solves the problem.
 
+If you run into a major bug, feel free to open an Issue. If you want new features or want to customize how it works for your church, you are more than welcome to fork the repository and make it your own.
+
+## Features
+
+- **Service Planning:** Save service orders with songs, Bible passages, custom slide groups, and media items, plus reusable service templates and a one-click demo service.
+- **Song Library & Arrangements:** Reusable song sections, bulk import (OpenLyrics/OpenLP XML, ChordPro, plain text, and multi-song files separated by `---` with duplicate review), and per-service song section ordering without altering the library song.
+- **Bible Library & Search:** Ships with the public-domain King James Version (66 books, installed on first launch), supports importing OSIS, Zefania, OpenSong, and simple Bible XML files, and provides quick reference search (`John 3`, `John 3:16`, `Jn 3.16`, `Matt 5:1-12`, `Psalm 23`).
+- **Media & Subtitles:** Manage images, video, and audio, attach SRT/WebVTT subtitles, catch missing media in Readiness checks, and relink moved files.
+- **Live Output Window:** Frameless projection window with multi-display targeting, fullscreen with `Escape` recovery, plus `Blank`, `Hide`, `Freeze`, `Logo`, and `Test Pattern` controls. Operator theme changes never leak onto live slides.
+- **Stage Display:** Separate confidence monitor window for singers and musicians showing the current slide, next slide, and a live clock.
+- **Rehearsal Mode:** Step through a service order and cues during practice without sending anything to the live projector.
+- **Presenter Notes & Slide Editing:** Markdown reading view with a countdown timer, alongside service-specific slide editing and side-by-side cue and live previews.
+- **Backups, Portability & Console Themes:** Pre-service Readiness checks, portable `.praisedeck-service` and full-library `.praisedeck-backup` archives, local-only crash notices and diagnostics export, GitHub release update notices, and neutral Dark and Light operator themes.
+
+## Limitations
+
+- **Unsigned installers (macOS & Windows):** Builds are not code-signed, so macOS Gatekeeper and Windows SmartScreen require a one-time manual approval on first launch.
+- **No automatic updates:** PraiseDeck checks GitHub Releases for newer versions and shows an in-app notice. Updating means downloading the latest installer and replacing the app (your local database and services stay intact).
+- **Offline, single-machine only:** No cloud sync, multi-user collaboration, or phone remote control.
+- **No broadcast I/O:** No NDI, Syphon, MIDI/OSC triggers, or multi-track audio playback.
+- **Bundled Bible translation:** Only the public-domain KJV is bundled; other translations must be imported from XML files you are licensed to use.
+- **Legacy Windows 8.1 build:** Uses Electron 22 without upstream runtime security updates; test on the church machine before service use.
+
+## Installation
+
+### macOS (Apple Silicon — unsigned app)
+
+Because the macOS app is not signed with an Apple Developer certificate, macOS blocks it the first time you open it. Approve it once:
+
+1. Download the `.dmg` file from the **Releases** page and open it.
+2. Drag **PraiseDeck** into your **Applications** folder.
+3. Open **PraiseDeck** from Applications. macOS will show a security warning saying it cannot verify the developer. Click **Done** or **Cancel** (do **not** click Move to Trash).
+4. Open **System Settings → Privacy & Security** and scroll down to the **Security** section.
+5. Next to the message about **PraiseDeck**, click **Open Anyway**.
+6. Authenticate with Touch ID or your Mac password, then click **Open** to confirm.
+
+After this one-time approval, PraiseDeck opens normally. To update later, replace the app in Applications; your songs, Bibles, and services are stored separately and preserved.
+
+### Windows (10 / 11 and legacy Windows 8.1)
+
+1. Download the Windows `.exe` installer from the **Releases** page (use the legacy build only for Windows 8.1).
+2. Run the installer. If Windows SmartScreen says _"Windows protected your PC"_, click **More info**, then **Run anyway**.
+
+### Linux (x64 AppImage)
+
+1. Download the `.AppImage` from the **Releases** page.
+2. Make it executable (`chmod +x PraiseDeck-*.AppImage`) and run it.
+
+## Data, Backup & Bible Import Notes
+
+PraiseDeck stores data locally in SQLite under the Electron user data directory. Use the in-app backup and restore controls before risky edits or when moving to a new computer.
+
+- Export a single service as a `.praisedeck-service` archive to carry its service order, song snapshots, slides, and referenced media and subtitles to another computer.
+- Export a `.praisedeck-backup` archive to back up the entire library and its referenced media.
+- Run **Readiness** on the destination computer before presenting to confirm displays and media links.
+- Only import Bible XML files that you are licensed to use. Supported formats are Zefania, OSIS, OpenSong, and simple lowercase Bible XML.
 
 ## Development
 
-Install dependencies:
+Install dependencies (Node 24 and pnpm 12):
 
 ```sh
 pnpm install
@@ -36,7 +85,7 @@ pnpm dev:electron
 
 ## Verification
 
-Use the focused checks while developing:
+Focused development checks:
 
 ```sh
 pnpm run check
@@ -45,15 +94,15 @@ pnpm run build
 pnpm run smoke:runtime
 ```
 
-The release gate runs unit tests, Svelte checks, linting, Playwright, and the Electron runtime smoke:
+Full release verification gate (unit tests, type-check, lint, build, Playwright Electron e2e tests, and runtime smoke check):
 
 ```sh
 pnpm run release:verify
 ```
 
-## Packaging
+## Packaging & Releases
 
-Package the current platform:
+Package an installer for the current platform:
 
 ```sh
 pnpm run package
@@ -67,27 +116,4 @@ pnpm run package:win:x64
 pnpm run package:linux:x64:appimage
 ```
 
-## GitHub Desktop Releases
-
-To publish a new GitHub release with all installer builds, run this from a clean `main`
-checkout:
-
-```sh
-pnpm run release:github -- 0.0.3
-```
-
-That command runs the local release gate, bumps `package.json`, commits the version bump,
-creates and pushes `v0.0.3`, then the GitHub `Desktop Release Builds` workflow builds
-and uploads Windows, legacy Windows, macOS Apple Silicon, and Linux installers.
-
-Use `--skip-local-verify` only when the same checks have already passed locally.
-
-## Data And Portability Notes
-
-PraiseDeck stores data locally in SQLite under the Electron user data directory. Use the in-app backup and restore controls before risky changes or before moving to a new machine.
-
-Export a single service as a `.praisedeck-service` archive to carry its service order, song snapshots, slides, and referenced media and subtitles to another computer. Use a `.praisedeck-backup` for the whole library and its referenced assets. Legacy JSON bundles may require relinking. Run Readiness on the destination computer before presenting.
-
-## Bible Import Notes
-
-Only import Bible XML files that you are licensed to use. Supported formats are Zefania, OSIS, OpenSong, and simple lowercase Bible XML. If an import fails, use Diagnostics from the app and keep a small sample fixture for a regression test before changing the parser.
+To build installers across Windows 10/11, legacy Windows 8.1, macOS Apple Silicon, and Linux x64, run the **Desktop Release Builds** GitHub Actions workflow (`workflow_dispatch`) in `ArmantG/PraiseDeck`. When `create_github_release` is enabled, it publishes the installers to the `v<version>` GitHub Release matching `package.json`.

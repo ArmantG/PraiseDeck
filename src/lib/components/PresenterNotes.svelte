@@ -492,7 +492,7 @@
 		color: var(--notes-text);
 		color-scheme: dark;
 	}
-	:global([data-operator-theme='sunset']) .presenter-notes {
+	:global([data-operator-theme='dark']) .presenter-notes {
 		--notes-bg: var(--color-bg);
 		--notes-surface: var(--color-surface-raised);
 		--notes-text: var(--color-ink);
