@@ -1,0 +1,115 @@
+name: Sync from private repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Upstream branch to pull from
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-from-private
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout public repo
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Pull allowlisted source and open PR
+        env:
+          DEPLOY_KEY: ${{ secrets.PRIVATE_REPO_READ_KEY }}
+          UPSTREAM_URL: ${{ secrets.PRIVATE_REPO_SSH_URL }}
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_REF: ${{ inputs.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$UPSTREAM_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || [[ "$UPSTREAM_REF" == -* ]] || [[ "$UPSTREAM_REF" == *".."* ]]; then
+            echo "Invalid upstream ref: $UPSTREAM_REF" >&2
+            exit 1
+          fi
+
+          key="$RUNNER_TEMP/ro-key"
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          chmod 600 "$key"
+          export GIT_SSH_COMMAND="ssh -i $key -o StrictHostKeyChecking=accept-new"
+
+          upstream="$RUNNER_TEMP/upstream"
+          stage="$RUNNER_TEMP/stage"
+          rm -rf "$upstream" "$stage"
+          mkdir -p "$stage"
+
+          git clone --quiet --depth=1 --single-branch --branch "$UPSTREAM_REF" "$UPSTREAM_URL" "$upstream"
+          SOURCE_SHA="$(git -C "$upstream" rev-parse --short HEAD)"
+
+          ALLOWLIST=(
+            .gitattributes .gitignore .npmrc .prettierignore .prettierrc
+            README.md build-resources drizzle.config.ts electron
+            electron-builder.yml electron-builder.win81.yml eslint.config.js
+            package.json playwright.config.ts pnpm-lock.yaml pnpm-workspace.yaml
+            resources scripts src static tests tsconfig.json vite.config.ts
+          )
+
+          EXISTING=()
+          for p in "${ALLOWLIST[@]}"; do
+            if git -C "$upstream" ls-files --error-unmatch "$p" >/dev/null 2>&1; then
+              EXISTING+=("$p")
+            fi
+          done
+
+          if [[ ${#EXISTING[@]} -eq 0 ]]; then
+            echo "No allowlisted files found in upstream." >&2
+            exit 1
+          fi
+
+          git -C "$upstream" archive HEAD -- "${EXISTING[@]}" | tar -x -C "$stage"
+
+          FORBIDDEN=(
+            docs STATUS.md AGENTS.md GEMINI.md PRODUCT.md DESIGN.md
+            skills-lock.json .env .env.example .agents .gemini .opencode .vscode
+          )
+          for f in "${FORBIDDEN[@]}"; do
+            if [[ -e "$stage/$f" ]]; then
+              echo "Refusing sync: excluded path present in stage: $f" >&2
+              exit 1
+            fi
+          done
+
+          git checkout -B sync/upstream origin/main
+          rsync -a --delete --exclude '.git' --exclude '.github' "$stage/" ./
+
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "Public repo is already up to date with upstream (${SOURCE_SHA})."
+            exit 0
+          fi
+
+          git add -A
+          git -c user.name="PraiseDeck sync" -c user.email="sync@users.noreply.github.com" \
+            commit --quiet -m "Sync upstream source (${SOURCE_SHA})"
+          git push --quiet --force origin sync/upstream
+
+          pr="$(gh pr list --head sync/upstream --base main --state open --json number --jq '.[0].number // empty')"
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" \
+              --title "Sync upstream source (${SOURCE_SHA})" \
+              --body "Pulls allowlisted source changes from upstream (${SOURCE_SHA})."
+          else
+            gh pr create \
+              --base main \
+              --head sync/upstream \
+              --title "Sync upstream source (${SOURCE_SHA})" \
+              --body "Pulls allowlisted source changes from upstream (${SOURCE_SHA})."
+          fi

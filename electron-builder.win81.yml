@@ -1,0 +1,43 @@
+appId: com.praisedeck.app
+productName: PraiseDeck
+copyright: Copyright © 2026 PraiseDeck
+electronVersion: 22.3.27
+
+directories:
+  app: release/.win81-app
+  output: release/win81-legacy
+  buildResources: build-resources
+
+files:
+  - build/**/*
+  - electron/dist/**/*
+  - package.json
+  - '!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,readme}'
+  - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+  - '!**/*.{md,markdown}'
+  - '!**/.{idea,git,cache,vscode,DS_Store}'
+
+extraResources:
+  - from: resources/bibles
+    to: bibles
+    filter:
+      - '*.xml'
+
+npmRebuild: true
+nodeGypRebuild: false
+
+win:
+  target:
+    - nsis
+  icon: build-resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+
+asarUnpack:
+  - 'electron/dist/bible-import-worker.cjs'
+  - 'electron/dist/data-worker.cjs'
+  - '**/node_modules/better-sqlite3/**'
+  - '**/node_modules/@electron/rebuild/**'

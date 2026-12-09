@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+	<title id="title">PraiseDeck</title>
+	<defs>
+		<linearGradient
+			id="favicon-shell"
+			x1="18"
+			x2="110"
+			y1="18"
+			y2="108"
+			gradientUnits="userSpaceOnUse"
+		>
+			<stop stop-color="#372630" />
+			<stop offset="1" stop-color="#171316" />
+		</linearGradient>
+		<linearGradient
+			id="favicon-screen"
+			x1="32"
+			x2="98"
+			y1="34"
+			y2="82"
+			gradientUnits="userSpaceOnUse"
+		>
+			<stop stop-color="#7A2256" />
+			<stop offset="1" stop-color="#241821" />
+		</linearGradient>
+	</defs>
+	<rect width="128" height="128" rx="28" fill="#F8F5F1" />
+	<path
+		d="M20 38c0-9.9 8.1-18 18-18h58c9.9 0 18 8.1 18 18v43c0 9.9-8.1 18-18 18H38c-9.9 0-18-8.1-18-18z"
+		fill="url(#favicon-shell)"
+	/>
+	<rect x="32" y="34" width="68" height="52" rx="8" fill="url(#favicon-screen)" />
+	<path d="M43 51h31M43 62h42M43 73h24" stroke="#F8F5F1" stroke-width="6" stroke-linecap="round" />
+	<path d="M80 57l16 9-16 9z" fill="#F8F5F1" />
+	<circle cx="101" cy="27" r="9" fill="#1E8A4A" />
+	<path d="M59 99h13v12H59z" fill="#21191F" />
+	<path d="M44 116h44" stroke="#21191F" stroke-width="8" stroke-linecap="round" />
+</svg>

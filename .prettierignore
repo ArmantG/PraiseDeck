@@ -1,0 +1,19 @@
+# Package Managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+
+# Installed skill files
+skills-lock.json
+/.agents/skills/ui-sdk/
+
+# Miscellaneous
+/static/
+/drizzle/
+/build/
+/release/
+/electron/dist/
+/church-presentation-app-docs-bundle/
+/.commandcode/

@@ -1,0 +1,55 @@
+overrides:
+  'tar@>=7 <7.5.22': 7.5.22
+  'brace-expansion@>=1 <1.1.18': 1.1.18
+  'brace-expansion@>=2 <2.1.4': 2.1.4
+  'brace-expansion@>=5 <5.0.9': 5.0.9
+  'fast-uri@>=3 <3.1.6': 3.1.6
+  'postcss@>=8 <8.5.23': 8.5.23
+  'undici@>=6 <6.28.0': 6.28.0
+  'undici@>=7 <7.29.0': 7.29.0
+  'js-yaml@>=4 <4.3.1': 4.3.1
+  'nanoid@>=3 <3.3.18': 3.3.18
+  '@xmldom/xmldom@>=0.8 <0.8.15': 0.8.15
+  '@esbuild-kit/core-utils>esbuild': 0.28.2
+allowBuilds:
+  '@tailwindcss/oxide': true
+  better-sqlite3: true
+  electron-winstaller: true
+  esbuild: true
+onlyBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - better-sqlite3
+  - electron-winstaller
+  - esbuild
+minimumReleaseAgeExclude:
+  - '@tailwindcss/node@4.3.5'
+  - '@tailwindcss/oxide-android-arm64@4.3.5'
+  - '@tailwindcss/oxide-darwin-arm64@4.3.5'
+  - '@tailwindcss/oxide-darwin-x64@4.3.5'
+  - '@tailwindcss/oxide-freebsd-x64@4.3.5'
+  - '@tailwindcss/oxide-linux-arm-gnueabihf@4.3.5'
+  - '@tailwindcss/oxide-linux-arm64-gnu@4.3.5'
+  - '@tailwindcss/oxide-linux-arm64-musl@4.3.5'
+  - '@tailwindcss/oxide-linux-x64-gnu@4.3.5'
+  - '@tailwindcss/oxide-linux-x64-musl@4.3.5'
+  - '@tailwindcss/oxide-wasm32-wasi@4.3.5'
+  - '@tailwindcss/oxide-win32-arm64-msvc@4.3.5'
+  - '@tailwindcss/oxide-win32-x64-msvc@4.3.5'
+  - '@tailwindcss/oxide@4.3.5'
+  - '@tailwindcss/vite@4.3.5'
+  - concurrently@10.0.7
+  - eslint-plugin-svelte@3.24.1
+  - tailwindcss@4.3.5
+  - '@sveltejs/kit@3.3.1'
+  - '@vitest/browser-playwright@5.1.1'
+  - '@vitest/browser@5.1.1'
+  - '@vitest/mocker@5.1.1'
+  - '@vitest/pretty-format@5.1.1'
+  - '@vitest/spy@5.1.1'
+  - '@vitest/ui@5.1.1'
+  - '@vitest/utils@5.1.1'
+  - electron@45.3.4
+  - esrap@2.4.2
+  - prettier-plugin-svelte@4.2.0
+  - svelte@5.58.0 || 5.59.1 || 5.60.2
+  - vitest@5.1.1

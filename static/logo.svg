@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">PraiseDeck brand mark</title>
+  <desc id="desc">A calm presentation screen with stacked slide deck shapes, lyric lines, a cue triangle, and a live status signal.</desc>
+  <defs>
+    <linearGradient id="shell" x1="78" x2="434" y1="82" y2="430" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#32232D"/>
+      <stop offset="1" stop-color="#171316"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="128" x2="392" y1="130" y2="318" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A2256"/>
+      <stop offset="0.62" stop-color="#4B1737"/>
+      <stop offset="1" stop-color="#241821"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#F8F5F1"/>
+  <path d="M118 122c0-31 25-56 56-56h212c31 0 56 25 56 56v154c0 31-25 56-56 56H174c-31 0-56-25-56-56z" fill="#DED5DD"/>
+  <path d="M86 154c0-37.6 30.4-68 68-68h232c37.6 0 68 30.4 68 68v170c0 37.6-30.4 68-68 68H154c-37.6 0-68-30.4-68-68z" fill="url(#shell)"/>
+  <rect x="128" y="130" width="284" height="220" rx="32" fill="url(#screen)"/>
+  <path d="M172 202h128M172 246h174M172 290h102" stroke="#F8F5F1" stroke-width="22" stroke-linecap="round"/>
+  <path d="M332 229l62 36-62 36z" fill="#F8F5F1" opacity="0.95"/>
+  <circle cx="406" cy="116" r="31" fill="#1E8A4A"/>
+  <circle cx="406" cy="116" r="13" fill="#E8F7EE"/>
+  <path d="M238 392h64v50h-64z" fill="#21191F"/>
+  <path d="M178 456h184" stroke="#21191F" stroke-width="28" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,25 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ES2022",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"forceConsistentCasingInFileNames": true,
+		"resolveJsonModule": true,
+		"sourceMap": true,
+		"outDir": "./dist",
+		"rootDir": "..",
+		"types": ["node"],
+		"lib": ["ES2022", "DOM"],
+		"allowJs": true,
+		"checkJs": false
+	},
+	"include": [
+		"./**/*.ts",
+		"../src/lib/types.ts",
+		"../src/lib/electron.ts",
+		"../src/lib/db/schema.ts"
+	]
+}

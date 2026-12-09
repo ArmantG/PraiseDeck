@@ -1,0 +1,180 @@
+name: Desktop Release Builds
+
+# Runs in the public ArmantG/PraiseDeck repo only. Manual for now; a release is published when package.json has a new version.
+on:
+  workflow_dispatch:
+    inputs:
+      create_github_release:
+        description: Publish a release for the package.json version if it does not exist yet.
+        required: true
+        default: true
+        type: boolean
+  # Automatic builds on every sync are disabled until the app is ready for release.
+  # To enable, add back:  push: { branches: [main] }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.repository == 'ArmantG/PraiseDeck' }}
+    name: ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Modern Windows x64
+            artifact: windows-modern-x64
+            runner: windows-2022
+            script: package:win:x64
+            paths: |
+              release/*.exe
+
+          - label: Legacy Windows 8.1 x64
+            artifact: windows-legacy-win81-x64
+            runner: windows-2022
+            script: package:win81:x64
+            paths: |
+              release/win81-legacy/*.exe
+
+          - label: Apple Silicon macOS
+            artifact: macos-apple-silicon-arm64
+            runner: macos-26
+            script: package:mac:arm64:dmg
+            paths: |
+              release/**/*.dmg
+
+          - label: Ubuntu Linux x64
+            artifact: linux-x64
+            runner: ubuntu-24.04
+            script: package:linux:x64:appimage
+            paths: |
+              release/**/*.AppImage
+
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify release gate
+        if: ${{ runner.os != 'Linux' }}
+        run: pnpm run release:verify
+
+      - name: Verify release gate
+        if: ${{ runner.os == 'Linux' }}
+        run: xvfb-run --auto-servernum pnpm run release:verify
+
+      - name: Package ${{ matrix.label }}
+        run: pnpm run ${{ matrix.script }}
+
+      - name: Verify packaged app
+        if: ${{ runner.os != 'Linux' }}
+        run: node scripts/verify-packaged.mjs ${{ matrix.artifact == 'windows-legacy-win81-x64' && '--legacy' || '' }}
+
+      - name: Verify packaged app
+        if: ${{ runner.os == 'Linux' }}
+        run: xvfb-run --auto-servernum node scripts/verify-packaged.mjs
+
+      - name: Upload ${{ matrix.label }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.paths }}
+          if-no-files-found: error
+
+  github-release:
+    name: Publish Installers
+    runs-on: ubuntu-24.04
+    needs: build
+    if: ${{ inputs.create_github_release }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          path: artifacts
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          tag="v$(node -p "require('./package.json').version")"
+          if gh release view "${tag}" --repo "${REPOSITORY}" >/dev/null 2>&1; then
+            echo "Release ${tag} already exists; bump the version in package.json to publish a new one."
+            exit 0
+          fi
+
+          notes_file="$(mktemp)"
+          cat >"${notes_file}" <<NOTES
+          Free church presentation software: songs, scripture (King James included), service planning, rehearsal mode and a stage display for singers.
+
+          Downloads:
+          - windows-modern-x64: Windows 10/11 installer.
+          - windows-legacy-win81-x64: for Windows 8.1 only (no runtime security updates). Test it before service use.
+          - mac-apple-silicon-arm64: Apple Silicon Mac DMG.
+          - linux-x64: Linux AppImage.
+
+          The installers are not code-signed, so Windows shows a SmartScreen warning (More info, then Run anyway) and on a Mac you right-click the app and choose Open the first time.
+
+          To update, download the newest release and replace the app. Your songs and services are kept.
+          NOTES
+
+          rm -rf release-files
+          mkdir -p release-files
+
+          cp "$(find artifacts/windows-modern-x64 -maxdepth 2 -type f -name '*.exe' | head -n 1)" \
+            "release-files/PraiseDeck-${tag}-windows-modern-x64.exe"
+          cp "$(find artifacts/windows-legacy-win81-x64 -maxdepth 2 -type f -name '*.exe' | head -n 1)" \
+            "release-files/PraiseDeck-${tag}-windows-legacy-win81-x64.exe"
+          cp "$(find artifacts/macos-apple-silicon-arm64 -maxdepth 2 -type f -name '*.dmg' | head -n 1)" \
+            "release-files/PraiseDeck-${tag}-mac-apple-silicon-arm64.dmg"
+          cp "$(find artifacts/linux-x64 -maxdepth 2 -type f -name '*.AppImage' | head -n 1)" \
+            "release-files/PraiseDeck-${tag}-linux-x64.AppImage"
+
+          found_count="$(find release-files -type f | wc -l | tr -d ' ')"
+          if [[ "${found_count}" != "4" ]]; then
+            echo "Expected exactly four installer files, found ${found_count}." >&2
+            find release-files -maxdepth 1 -type f >&2
+            exit 1
+          fi
+
+          gh release create "${tag}" --repo "${REPOSITORY}" --title "PraiseDeck ${tag}" --notes-file "${notes_file}"
+
+          while IFS= read -r -d '' file; do
+            gh release upload "${tag}" "${file}" --repo "${REPOSITORY}" --clobber
+          done < <(find release-files -type f -print0)
+
+          {
+            echo "### Desktop release"
+            echo ""
+            echo "- Tag: ${tag}"
+            echo "- Installers uploaded from all build artifacts."
+          } >>"${GITHUB_STEP_SUMMARY}"

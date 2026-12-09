@@ -1,0 +1,62 @@
+appId: com.praisedeck.app
+productName: PraiseDeck
+copyright: Copyright © 2026 PraiseDeck
+
+directories:
+  output: release
+  buildResources: build-resources
+
+files:
+  - build/**/*
+  - electron/dist/**/*
+  - package.json
+  - '!**/node_modules/*/{CHANGELOG.md,README.md,readme.md,readme}'
+  - '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+  - '!**/*.{md,markdown}'
+  - '!**/.{idea,git,cache,vscode,DS_Store}'
+
+# Native module rebuild for better-sqlite3
+extraResources:
+  - from: resources/bibles
+    to: bibles
+    filter:
+      - '*.xml'
+
+npmRebuild: true
+nodeGypRebuild: false
+
+mac:
+  category: public.app-category.utilities
+  target:
+    - dmg
+    - zip
+  icon: build-resources/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: null
+  entitlementsInherit: null
+
+win:
+  target:
+    - nsis
+  icon: build-resources/icon.ico
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+
+linux:
+  target:
+    - AppImage
+    - deb
+  icon: build-resources/icon.png
+  category: AudioVideo
+  maintainer: PraiseDeck
+
+# Include better-sqlite3 native binary
+asarUnpack:
+  - 'electron/dist/bible-import-worker.cjs'
+  - 'electron/dist/data-worker.cjs'
+  - '**/node_modules/better-sqlite3/**'
+  - '**/node_modules/@electron/rebuild/**'
