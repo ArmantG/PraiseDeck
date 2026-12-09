@@ -173,7 +173,7 @@ export interface ElectronAPI {
 	updates: {
 		check: () => Promise<UpdateInfo | null>;
 		openDownload: (url: string) => Promise<void>;
-		openProjectLink: (target: 'sponsor' | 'repository') => Promise<void>;
+		openProjectLink: (target: 'sponsor' | 'paystack' | 'repository') => Promise<void>;
 	};
 
 	ops: {
