@@ -93,6 +93,20 @@
 		if (!api) return;
 		await runOperation(() => api.ops.copyDiagnostics());
 	}
+
+	async function openProjectLink(target: 'sponsor' | 'repository') {
+		const api = tryElectron();
+		error = '';
+		if (!api) {
+			error = 'External project links open in the desktop app.';
+			return;
+		}
+		try {
+			await api.updates.openProjectLink(target);
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Could not open link.';
+		}
+	}
 </script>
 
 <div class="flex h-full flex-col">
@@ -261,6 +275,27 @@
 						</div>
 					</div>
 				{/if}
+			</section>
+
+			<section class="ds-card p-5">
+				<div>
+					<h3 class="text-title font-bold text-ink">About and support</h3>
+					<p class="mt-1 text-body text-ink-muted">
+						PraiseDeck is free and open source, with no paid tiers or support obligations. If it has
+						been helpful for your church, you can leave a voluntary tip on GitHub Sponsors or view
+						the source on GitHub.
+					</p>
+				</div>
+				<div class="mt-4 flex flex-wrap gap-2">
+					<Button variant="neutral" onclick={() => openProjectLink('sponsor')}>
+						<Icon name="heart" size={15} />
+						<span>Sponsor on GitHub</span>
+					</Button>
+					<Button variant="neutral" onclick={() => openProjectLink('repository')}>
+						<Icon name="link" size={15} />
+						<span>GitHub repository</span>
+					</Button>
+				</div>
 			</section>
 		</div>
 	</div>

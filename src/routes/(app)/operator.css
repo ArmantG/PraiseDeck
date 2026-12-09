@@ -74,8 +74,12 @@
 		min-height: 36px;
 	}
 
-	.operator-theme-picker {
+	.operator-rail-footer {
 		padding: 10px 12px;
+		gap: 8px;
+	}
+
+	.operator-theme-picker {
 		gap: 4px;
 	}
 
@@ -185,6 +189,17 @@
 
 .operator-theme-picker select:hover {
 	border-color: var(--rail-muted);
+}
+
+.operator-sponsor-link {
+	background: transparent;
+	color: var(--rail-muted);
+	cursor: pointer;
+}
+
+.operator-sponsor-link:hover {
+	background: var(--color-chrome-raised);
+	color: var(--rail-ink);
 }
 
 [data-operator-theme='dark'] :is(input, textarea)::placeholder {

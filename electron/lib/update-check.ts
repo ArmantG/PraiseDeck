@@ -4,6 +4,16 @@ import { app } from 'electron';
 /** Public GitHub repo that hosts released installers. Override with PRAISEDECK_RELEASES_REPO. */
 export const RELEASES_REPO = process.env['PRAISEDECK_RELEASES_REPO'] ?? 'ArmantG/PraiseDeck';
 
+export type ProjectLinkTarget = 'sponsor' | 'repository';
+
+export const SPONSOR_URL = 'https://github.com/sponsors/ArmantG';
+
+export function getProjectLinkUrl(target: ProjectLinkTarget, repo = RELEASES_REPO): string | null {
+	if (target === 'sponsor') return SPONSOR_URL;
+	if (target === 'repository') return `https://github.com/${repo}`;
+	return null;
+}
+
 export interface UpdateInfo {
 	current: string;
 	latest: string;
