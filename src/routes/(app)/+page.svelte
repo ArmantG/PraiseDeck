@@ -542,17 +542,15 @@
 	<FirstRunGuide hasServices={services.length > 0} />
 
 	<!-- Header -->
-	<div
-		class={['ds-page-header relative overflow-hidden', !showCreateForm && 'home-service-banner']}
-	>
-		<div class="relative z-1 min-w-0">
+	<div class="ds-page-header">
+		<div class="min-w-0">
 			<h2 class="text-headline font-bold text-ink">Services</h2>
 			<p class="mt-0.5 text-body text-ink-muted">
 				Plan Sunday orders, reuse templates, and launch the live console.
 			</p>
 		</div>
 		{#if !showCreateForm}
-			<div class="relative z-1 flex flex-wrap items-center gap-2">
+			<div class="flex flex-wrap items-center gap-2">
 				<Button variant="primary" onclick={startCreateService}>
 					<Icon name="plus" size={16} />
 					<span>Create service</span>
@@ -984,40 +982,3 @@
 		</div>
 	</div>
 </div>
-
-<style>
-	:global([data-operator-theme='sunset']) .home-service-banner {
-		display: flex;
-		position: relative;
-		min-height: 96px;
-		align-items: center;
-	}
-
-	:global([data-operator-theme='sunset']) .home-service-banner h2 {
-		font-size: var(--text-display);
-	}
-
-	@media (min-width: 900px) and (forced-colors: none) {
-		:global([data-operator-theme='sunset']) .home-service-banner::after {
-			position: absolute;
-			inset-block: 0;
-			inset-inline-end: 0;
-			width: min(46%, 400px);
-			opacity: 0.36;
-			background-image:
-				linear-gradient(
-					to right,
-					var(--color-surface-raised) 0%,
-					transparent 52%,
-					color-mix(in oklch, var(--color-surface-raised) 76%, transparent) 100%
-				),
-				url('../../lib/assets/sunset-lake.webp');
-			background-position:
-				center,
-				center 44%;
-			background-size: cover;
-			content: '';
-			pointer-events: none;
-		}
-	}
-</style>

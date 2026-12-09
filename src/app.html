@@ -7,12 +7,15 @@
 		<meta property="csp-nonce" />
 		<script>
 			try {
-				if (!location.pathname.startsWith('/live')) {
+				if (!location.pathname.startsWith('/live') && !location.pathname.startsWith('/stage')) {
 					var theme = localStorage.getItem('praisedeck:operator-theme');
-					document.documentElement.dataset.shellTheme = theme === 'classic' ? 'classic' : 'sunset';
+					document.documentElement.dataset.shellTheme =
+						theme === 'light' || theme === 'classic' ? 'light' : 'dark';
 				}
 			} catch {
-				document.documentElement.dataset.shellTheme = 'sunset';
+				if (!location.pathname.startsWith('/live') && !location.pathname.startsWith('/stage')) {
+					document.documentElement.dataset.shellTheme = 'dark';
+				}
 			}
 		</script>
 		%sveltekit.head%

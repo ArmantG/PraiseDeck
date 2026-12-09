@@ -6,35 +6,36 @@
 /* ════════════════════════════════════════════════════════════════════
    PraiseDeck — Design System
    "Quiet Console": calm, legible, predictable church media desk software.
-   Classic defaults; Sunset overrides tokens inside [data-operator-theme='sunset'].
+   Light defaults; Dark overrides tokens inside [data-operator-theme='dark'].
    ════════════════════════════════════════════════════════════════════ */
 
 @theme {
 	/* ── Colors ────────────────────────────────────────────────────── */
-	--color-bg: oklch(0.956 0.016 74);
-	--color-surface: oklch(0.98 0.01 74);
-	--color-surface-raised: oklch(0.996 0.006 74);
-	--color-surface-muted: oklch(0.92 0.014 345);
-	--color-ink: oklch(0.18 0.018 340);
-	--color-ink-muted: oklch(0.42 0.018 340);
-	--color-border: oklch(0.84 0.014 68);
-	--color-control-border: oklch(0.62 0.016 340);
-	--color-chrome: oklch(0.22 0.036 345);
-	--color-chrome-raised: oklch(0.275 0.042 345);
-	--color-chrome-border: oklch(0.36 0.04 345);
-	--color-primary: oklch(0.35 0.14 345);
-	--color-primary-hover: oklch(0.29 0.13 345);
-	--color-primary-soft: oklch(0.935 0.032 345);
-	--color-on-primary: var(--color-bg);
-	--color-live: oklch(0.47 0.14 150);
-	--color-live-soft: oklch(0.935 0.045 150);
-	--color-on-live: white;
-	--color-ready: oklch(0.48 0.12 72);
-	--color-ready-soft: oklch(0.94 0.052 72);
-	--color-danger: oklch(0.49 0.175 28);
-	--color-danger-soft: oklch(0.945 0.042 28);
-	--color-on-danger: white;
-	--color-focus: oklch(0.5 0.16 250);
+	--color-bg: #f4f5f7;
+	--color-surface: #f9fafb;
+	--color-surface-raised: #ffffff;
+	--color-surface-muted: #eceff3;
+	--color-ink: #111827;
+	--color-ink-muted: #4b5563;
+	--color-border: #dce1e8;
+	--color-control-border: #9aa4b2;
+	--color-chrome: #eef1f5;
+	--color-chrome-raised: #e3e8ef;
+	--color-chrome-border: #d5dce5;
+	--color-primary: #2557a7;
+	--color-primary-hover: #1d468a;
+	--color-primary-soft: #e8f0fb;
+	--color-on-primary: #ffffff;
+	--color-live: #15803d;
+	--color-live-soft: #e8f7ee;
+	--color-on-live: #ffffff;
+	--color-ready: #9a5b13;
+	--color-ready-soft: #fef6e7;
+	--color-on-ready: #ffffff;
+	--color-danger: #b91c1c;
+	--color-danger-soft: #fdecec;
+	--color-on-danger: #ffffff;
+	--color-focus: #2563eb;
 
 	/* ── Typography ───────────────────────────────────────────────── */
 	--font-sans: 'Inter Variable', 'Inter', 'Segoe UI', system-ui, sans-serif;
@@ -72,10 +73,10 @@
 	--radius-lg: 12px;
 
 	/* ── Shadows & Surface Elevation ──────────────────────────────── */
-	--surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.78);
-	--shadow-panel: 0 1px 2px color-mix(in oklch, oklch(0.18 0.014 340) 6%, transparent);
-	--shadow-overlay: 0 8px 24px color-mix(in oklch, oklch(0.18 0.014 340) 14%, transparent);
-	--shadow-dialog: 0 20px 52px color-mix(in oklch, oklch(0.18 0.014 340) 22%, transparent);
+	--surface-highlight: inset 0 1px 0 rgb(255 255 255 / 0.8);
+	--shadow-panel: 0 1px 2px rgb(15 23 42 / 0.05);
+	--shadow-overlay: 0 8px 24px rgb(15 23 42 / 0.1);
+	--shadow-dialog: 0 20px 52px rgb(15 23 42 / 0.16);
 
 	/* ── Motion ───────────────────────────────────────────────────── */
 	--ease-state: cubic-bezier(0.16, 1, 0.3, 1);
@@ -136,14 +137,14 @@ body {
 	text-size-adjust: 100%;
 }
 
-html[data-shell-theme='sunset'] {
-	background: #0a2326;
-	color: #fff2d8;
+html[data-shell-theme='dark'] {
+	background: #111317;
+	color: #eef1f6;
 }
 
-html[data-shell-theme='classic'] {
-	background: oklch(0.956 0.016 74);
-	color: oklch(0.18 0.018 340);
+html[data-shell-theme='light'] {
+	background: #f4f5f7;
+	color: #111827;
 }
 
 /* Visible focus for keyboard navigation */
@@ -589,7 +590,7 @@ html[data-shell-theme='classic'] {
 .ds-output-status.is-ready b,
 .ds-output-status.is-test b {
 	background: var(--color-ready);
-	color: #120d08;
+	color: var(--color-on-ready);
 }
 
 /* ── Service Row ──────────────────────────────────────────────────── */
