@@ -1,6 +1,7 @@
 name: Desktop Release Builds
 
-# Runs in the public ArmantG/PraiseDeck repo only. Manual for now; a release is published when package.json has a new version.
+# Runs in the public ArmantG/PraiseDeck repo only. Triggers automatically on push to main
+# when package.json has an unreleased version, or manually via workflow_dispatch.
 on:
   workflow_dispatch:
     inputs:
@@ -9,8 +10,9 @@ on:
         required: true
         default: true
         type: boolean
-  # Automatic builds on every sync are disabled until the app is ready for release.
-  # To enable, add back:  push: { branches: [main] }
+  push:
+    branches:
+      - main
 
 permissions:
   contents: write
@@ -20,8 +22,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    name: Check Release Version
+    runs-on: ubuntu-24.04
+    outputs:
+      should_build: ${{ steps.version.outputs.should_build }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check whether release already exists
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+
+          if [[ "${REPOSITORY}" != "ArmantG/PraiseDeck" ]]; then
+            echo "should_build=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            echo "should_build=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+
+          if gh release view "${tag}" --repo "${REPOSITORY}" >/dev/null 2>&1; then
+            echo "should_build=false" >> "${GITHUB_OUTPUT}"
+            {
+              echo "### Desktop release skipped"
+              echo ""
+              echo "- Release \`${tag}\` already exists on \`${REPOSITORY}\`."
+              echo "- Bump \`version\` in \`package.json\` to publish a new release."
+            } >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "should_build=true" >> "${GITHUB_OUTPUT}"
+          fi
+
   build:
-    if: ${{ github.repository == 'ArmantG/PraiseDeck' }}
+    needs: check
+    if: ${{ needs.check.outputs.should_build == 'true' }}
     name: ${{ matrix.label }}
     runs-on: ${{ matrix.runner }}
     strategy:
@@ -106,8 +153,8 @@ jobs:
   github-release:
     name: Publish Installers
     runs-on: ubuntu-24.04
-    needs: build
-    if: ${{ inputs.create_github_release }}
+    needs: [check, build]
+    if: ${{ needs.check.outputs.should_build == 'true' && (github.event_name == 'push' || inputs.create_github_release) }}
 
     steps:
       - name: Checkout

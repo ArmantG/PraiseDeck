@@ -1,6 +1,8 @@
 name: Sync from private repo
 
 on:
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       ref:
@@ -32,7 +34,7 @@ jobs:
           DEPLOY_KEY: ${{ secrets.PRIVATE_REPO_READ_KEY }}
           UPSTREAM_URL: ${{ secrets.PRIVATE_REPO_SSH_URL }}
           GH_TOKEN: ${{ github.token }}
-          UPSTREAM_REF: ${{ inputs.ref }}
+          UPSTREAM_REF: ${{ inputs.ref || 'main' }}
         shell: bash
         run: |
           set -euo pipefail

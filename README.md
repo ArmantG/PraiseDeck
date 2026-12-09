@@ -116,4 +116,4 @@ pnpm run package:win:x64
 pnpm run package:linux:x64:appimage
 ```
 
-To build installers across Windows 10/11, legacy Windows 8.1, macOS Apple Silicon, and Linux x64, run the **Desktop Release Builds** GitHub Actions workflow (`workflow_dispatch`) in `ArmantG/PraiseDeck`. When `create_github_release` is enabled, it publishes the installers to the `v<version>` GitHub Release matching `package.json`.
+Merging a synced PR into `main` on `ArmantG/PraiseDeck` automatically runs **Desktop Release Builds** whenever `package.json` has a new version without an existing GitHub Release (building Windows 10/11, legacy Windows 8.1, macOS Apple Silicon, and Linux x64 AppImage installers), or it can be run manually via `workflow_dispatch`.
