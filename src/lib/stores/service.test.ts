@@ -368,3 +368,103 @@ test('rehearsal moves the cue without touching the projector and restores the li
 	expect(serviceStore.liveSlideIndex).toBe(0);
 	expect(goLive).toHaveBeenCalledTimes(1);
 });
+
+test('loadService and clear reset rehearsal state and protect the paused live song order', async () => {
+	const goLive = vi.fn().mockResolvedValue(undefined);
+	const songService: Service = {
+		...service,
+		items: [
+			{
+				id: 'song-item',
+				service_id: 'service',
+				sequence_order: 0,
+				item_type: 'song',
+				library_song_id: null,
+				snapshot_title: 'Hymn',
+				snapshot_data: JSON.stringify({
+					title: 'Hymn',
+					sections: [
+						{ lyrics: 'Verse', section_type: 'verse', section_label: 'Verse 1' },
+						{ lyrics: 'Chorus', section_type: 'chorus', section_label: 'Chorus' }
+					]
+				}),
+				custom_data: null,
+				theme_id: null,
+				created_at: 0,
+				song: null
+			}
+		]
+	};
+	vi.stubGlobal('window', {
+		electronAPI: {
+			db: { themes: { list: async () => [] } },
+			output: { goLive, getState: async () => ({ ...outputStore.state, mode: 'live' }) }
+		}
+	});
+
+	await serviceStore.loadService(songService);
+	await serviceStore.goLive();
+	await serviceStore.setRehearsal(true);
+	expect(serviceStore.isItemLive('song-item')).toBe(true);
+	await expect(serviceStore.setSongArrangement('song-item', [0, 1, 1])).rejects.toThrow(/off live/);
+
+	await serviceStore.loadService(service);
+	expect(serviceStore.rehearsing).toBe(false);
+	expect(serviceStore.isItemLive('song-item')).toBe(false);
+
+	await serviceStore.setRehearsal(true);
+	serviceStore.clear();
+	expect(serviceStore.rehearsing).toBe(false);
+});
+
+test('rehearsal blocks separateSlides on the paused live item and clears live output if removed', async () => {
+	const goLive = vi.fn().mockResolvedValue(undefined);
+	const clearLive = vi.fn().mockResolvedValue(undefined);
+	const del = vi.fn().mockResolvedValue(undefined);
+	const separateSlides = vi.fn().mockResolvedValue([]);
+	const slideService: Service = {
+		...service,
+		items: [
+			{
+				id: 'slide-item',
+				service_id: 'service',
+				sequence_order: 0,
+				item_type: 'slide_group',
+				library_song_id: null,
+				snapshot_title: 'Announcements',
+				snapshot_data: JSON.stringify({
+					slides: [
+						{ title: 'One', body: 'First' },
+						{ title: 'Two', body: 'Second' }
+					]
+				}),
+				custom_data: null,
+				theme_id: null,
+				created_at: 0,
+				song: null
+			}
+		]
+	};
+	vi.stubGlobal('window', {
+		electronAPI: {
+			db: {
+				themes: { list: async () => [] },
+				serviceItems: { delete: del, separateSlides }
+			},
+			output: { goLive, clearLive, getState: async () => ({ ...outputStore.state, mode: 'live' }) }
+		}
+	});
+
+	await serviceStore.loadService(slideService);
+	await serviceStore.goLive();
+	await serviceStore.setRehearsal(true);
+
+	await expect(serviceStore.separateSlides('slide-item')).rejects.toThrow(/Move live output/);
+	expect(separateSlides).not.toHaveBeenCalled();
+
+	await serviceStore.removeItem('slide-item');
+	expect(clearLive).toHaveBeenCalledTimes(1);
+	expect(del).toHaveBeenCalledWith('slide-item');
+	await serviceStore.setRehearsal(false);
+	expect(serviceStore.liveItemId).toBeNull();
+});

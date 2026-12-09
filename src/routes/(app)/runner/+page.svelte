@@ -68,7 +68,7 @@
 		await runOperatorAction(async () => {
 			if (stageOpen) await api.stage.close();
 			else await api.stage.open();
-			stageOpen = !stageOpen;
+			stageOpen = await api.stage.isOpen();
 		}, 'Could not change the stage display.');
 	}
 	let pendingClosedOutputAction = $state<'go-live' | 'next' | 'previous' | null>(null);
@@ -114,9 +114,24 @@
 		}
 
 		const api = tryElectron();
-		if (api) {
-			void outputStore.init();
-		}
+		if (!api) return;
+		void outputStore.init();
+		let active = true;
+		let receivedStagePush = false;
+		const offStage = api.stage.onStateChange((open) => {
+			receivedStagePush = true;
+			stageOpen = open;
+		});
+		void api.stage
+			.isOpen()
+			.then((open) => {
+				if (active && !receivedStagePush) stageOpen = open;
+			})
+			.catch(() => {});
+		return () => {
+			active = false;
+			offStage();
+		};
 	});
 
 	function openShortcuts() {
@@ -663,14 +678,16 @@
 		/>
 
 		{#if serviceStore.rehearsing}
-			<div class="ds-confirm-bar mx-4 mt-2.5" role="status">
-				<span class="text-body font-semibold text-ink">
-					Rehearsal mode: the projector is not being changed.
-				</span>
+			<div
+				class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-primary-soft px-4 py-2 text-label font-semibold text-ink"
+				role="status"
+			>
+				<span>Rehearsal mode active: cue changes stay off the live projector.</span>
+				<Button size="sm" variant="neutral" onclick={handleRehearsal}>End rehearsal</Button>
 			</div>
 		{/if}
 		<header
-			class="runner-action-bar shrink-0 border-b border-border bg-surface-raised px-4 py-2.5 shadow-(--surface-highlight)"
+			class="runner-action-bar shrink-0 border-b border-border bg-surface-raised px-3 py-2 shadow-(--surface-highlight)"
 		>
 			<div class="runner-action-group" role="group" aria-label="Slide transport">
 				<Button variant="live" onclick={handleGoLive} disabled={!!editingSlide || !selectedItem}>
@@ -753,7 +770,7 @@
 					onclick={toggleStage}
 					title="Show the current and next slide on a singers' monitor"
 				>
-					<Icon name="eye" size={15} />
+					<Icon name="monitor" size={15} />
 					<span>{stageOpen ? 'Close stage display' : 'Stage display'}</span>
 				</Button>
 				<Button variant="neutral" onclick={openShortcuts}>
@@ -1154,7 +1171,7 @@
 										onclick={handleSeparateSlides}
 										disabled={!!editingSlide ||
 											isSeparatingSlides ||
-											serviceStore.liveItemId === selectedItem.id}
+											serviceStore.isItemLive(selectedItem.id)}
 										title="Arrange each slide separately, with songs or media in between."
 									>
 										<Icon name="split" size={14} />
@@ -1195,7 +1212,7 @@
 							<SongArrangement
 								labels={songSectionLabels(selectedItem)}
 								arrangement={parseArrangement(selectedItem.custom_data)}
-								disabled={serviceStore.liveItemId === selectedItem.id}
+								disabled={serviceStore.isItemLive(selectedItem.id)}
 								onchange={saveArrangement}
 							/>
 						{/if}
@@ -1488,11 +1505,11 @@
 		align-items: center;
 	}
 	.runner-action-bar {
-		gap: 8px 12px;
+		gap: 6px 8px;
 	}
 	.runner-action-group {
-		gap: 6px;
-		padding-inline-end: 10px;
+		gap: 4px;
+		padding-inline-end: 8px;
 		border-inline-end: 1px solid var(--color-border);
 	}
 	.runner-action-group:last-child {
@@ -1500,7 +1517,10 @@
 		border-inline-end: none;
 	}
 	.runner-action-group > :global(button) {
-		padding-inline: 10px;
+		min-height: 32px;
+		gap: 5px;
+		padding-inline: 8px;
+		font-size: var(--text-label);
 	}
 
 	.runner-service-actions {
@@ -1536,7 +1556,7 @@
 		bottom: 12px;
 		width: 2px;
 		border-radius: 999px;
-		background: color-mix(in oklch, var(--color-border) 65%, transparent);
+		background: color-mix(in oklab, var(--color-border) 65%, transparent);
 		content: '';
 		transition:
 			background var(--duration-fast) var(--ease-state),
@@ -1592,9 +1612,11 @@
 
 	.runner-footer-status {
 		min-width: 0;
-		max-width: min(42vw, 36ch);
+		max-width: 55vw;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 		text-align: right;
-		overflow-wrap: anywhere;
 	}
 
 	@media (max-height: 720px) {

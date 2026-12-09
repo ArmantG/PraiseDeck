@@ -166,9 +166,12 @@
 		};
 	}
 
-	onMount(async () => {
-		await loadBibles();
+	onMount(() => {
+		void loadBibles();
 		loadRecentReferences();
+		const refresh = () => void loadBibles();
+		window.addEventListener('praisedeck:bibles-updated', refresh);
+		return () => window.removeEventListener('praisedeck:bibles-updated', refresh);
 	});
 
 	function loadRecentReferences() {

@@ -83,7 +83,10 @@
 	async function installBundledBible() {
 		try {
 			const result = await tryElectron()?.db.bibles.installBundled();
-			if (result) shellNotice = 'King James Version added to your Bible library.';
+			if (result) {
+				shellNotice = 'King James Version added to your Bible library.';
+				window.dispatchEvent(new CustomEvent('praisedeck:bibles-updated'));
+			}
 		} catch {
 			// The Bible page still lets the operator import any Bible XML manually.
 		}

@@ -45,6 +45,7 @@ const test = base.extend<{
 				...process.env,
 				CHURCH_PRESENTATION_DB_PATH: path.join(tmpDir, 'service.db'),
 				CHURCH_PRESENTATION_FORCE_PACKAGED_RUNTIME: '1',
+				PRAISEDECK_SKIP_BUNDLED_BIBLE: '1',
 				ELECTRON_DISABLE_SECURITY_WARNINGS: 'true'
 			}
 		});

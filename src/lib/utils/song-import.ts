@@ -31,14 +31,24 @@ interface HeaderInfo {
 	label: string;
 }
 
-/** Recognise "Verse 1", "[Chorus]", "Pre-Chorus:", "V2", "Bridge" etc. */
+const CUSTOM_SECTION_NAMES: Record<string, string> = {
+	prechorus: 'Pre-Chorus',
+	intro: 'Intro',
+	misc: 'Misc',
+	interlude: 'Interlude',
+	instrumental: 'Instrumental',
+	turnaround: 'Turnaround',
+	vamp: 'Vamp'
+};
+
+/** Recognise "Verse 1", "[Chorus]", "Pre-Chorus:", "V2", "Bridge", "Misc" etc. */
 export function parseSectionHeader(line: string): HeaderInfo | null {
 	const text = line
 		.trim()
 		.replace(/^[[({]+|[\])}:]+$/g, '')
 		.trim();
 	const m =
-		/^(verse|v|chorus|ch|c|refrain|pre[- ]?chorus|bridge|b|tag|ending|outro|intro)\s*(\d{1,2})?$/i.exec(
+		/^(verse|v|chorus|ch|c|refrain|pre[- ]?chorus|bridge|b|tag|ending|outro|intro|misc|interlude|instrumental|turnaround|vamp)\s*(\d{1,2})?$/i.exec(
 			text
 		);
 	if (!m) return null;
@@ -53,8 +63,6 @@ export function parseSectionHeader(line: string): HeaderInfo | null {
 		case 'c':
 		case 'refrain':
 			return { type: 'chorus', label: `Chorus${n}` };
-		case 'prechorus':
-			return { type: 'custom', label: `Pre-Chorus${n}` };
 		case 'bridge':
 		case 'b':
 			return { type: 'bridge', label: `Bridge${n}` };
@@ -64,7 +72,7 @@ export function parseSectionHeader(line: string): HeaderInfo | null {
 		case 'outro':
 			return { type: 'ending', label: `Ending${n}` };
 		default:
-			return { type: 'custom', label: `Intro${n}` };
+			return { type: 'custom', label: `${CUSTOM_SECTION_NAMES[word] ?? 'Section'}${n}` };
 	}
 }
 
@@ -141,10 +149,43 @@ function parseTextBlock(block: string, fallbackTitle: string, source: string): P
 	const b = newBuilder();
 	let title = '';
 	let titleChecked = false;
+	let inFooter = false;
 
 	for (let i = 0; i < rawLines.length; i += 1) {
 		const raw = rawLines[i];
 		const line = raw.trim();
+
+		if (inFooter) {
+			if (!line) continue;
+			if (
+				/^for use solely with\b.*songselect/i.test(line) ||
+				/\bwww\.ccli\.com\b/i.test(line) ||
+				/^ccli\s+licen[cs]e\b/i.test(line)
+			) {
+				continue;
+			}
+			if (/^(?:©|\(c\)|copyright\b)/i.test(line)) {
+				meta.copyright = meta.copyright ? `${meta.copyright}; ${line}` : line;
+				continue;
+			}
+			if (!meta.author) {
+				meta.author = line
+					.split('|')
+					.map((part) => part.trim())
+					.filter(Boolean)
+					.join(', ');
+			}
+			continue;
+		}
+
+		const ccliMatch = /^ccli\s*(?:song\s*)?(?:#|number|no\.?)?\s*:?\s*(\d+)\b/i.exec(line);
+		if (ccliMatch) {
+			flush(b);
+			meta.ccli = meta.ccli || ccliMatch[1];
+			inFooter = true;
+			titleChecked = true;
+			continue;
+		}
 
 		const directive = /^\{\s*([a-z_]+)\s*(?::\s*(.*?))?\s*\}$/i.exec(line);
 		if (directive) {
@@ -338,6 +379,104 @@ export function parseOpenLyrics(xml: string, filename: string): SongImportResult
 	return result;
 }
 
+// ── CCLI SongSelect (.usr) ───────────────────────────────────────────
+
+function splitUsrTokens(value: string): string[] {
+	const parts = value.split('/t');
+	if (parts.length > 1 && parts[parts.length - 1] === '') parts.pop();
+	return parts;
+}
+
+export function parseSongSelectUsr(text: string, filename: string): SongImportResult {
+	const result: SongImportResult = { songs: [], errors: [] };
+	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const entries: { ccliFromHeader: string | null; props: Record<string, string> }[] = [];
+	let current: { ccliFromHeader: string | null; props: Record<string, string> } | null = null;
+
+	for (const rawLine of lines) {
+		const trimmed = rawLine.trim();
+		if (!trimmed) continue;
+		const iniSection = /^\[([^\]]+)\]$/.exec(trimmed);
+		if (iniSection) {
+			const songHeader = /^S(?:\s+[A-Z]?(\d+))?$/i.exec(iniSection[1].trim());
+			if (songHeader) {
+				current = { ccliFromHeader: songHeader[1] ?? null, props: {} };
+				entries.push(current);
+			} else {
+				current = null;
+			}
+			continue;
+		}
+		if (!current) continue;
+		const eq = trimmed.indexOf('=');
+		if (eq <= 0) continue;
+		const key = trimmed.slice(0, eq).trim().toLowerCase();
+		current.props[key] = trimmed.slice(eq + 1);
+	}
+
+	if (entries.length === 0) {
+		result.errors.push(`${filename}: not a CCLI SongSelect .usr file.`);
+		return result;
+	}
+
+	for (const [index, entry] of entries.entries()) {
+		const p = entry.props;
+		const fields = splitUsrTokens(p.fields ?? '');
+		const words = splitUsrTokens(p.words ?? '');
+		let fallbackVerse = 0;
+		const sections: ParsedSongSection[] = words.map((rawWords, i) => {
+			const lyrics = rawWords
+				.replace(/\/r\/n|\/n/gi, '\n')
+				.split('\n')
+				.map((l) => l.trimEnd())
+				.join('\n')
+				.trim();
+			const rawField = (fields[i] ?? '').trim();
+			const parsed = rawField ? parseSectionHeader(rawField) : null;
+			if (parsed) {
+				return { section_type: parsed.type, section_label: parsed.label, lyrics };
+			}
+			if (rawField) {
+				return { section_type: 'custom', section_label: rawField, lyrics };
+			}
+			fallbackVerse += 1;
+			return { section_type: 'verse', section_label: `Verse ${fallbackVerse}`, lyrics };
+		});
+
+		const author = (p.author ?? '')
+			.split('|')
+			.map((a) => a.trim())
+			.filter(Boolean)
+			.join(', ');
+		const copyright = (p.copyright ?? '')
+			.split('|')
+			.map((c) => c.trim())
+			.filter(Boolean)
+			.join('; ');
+		const key =
+			(p.keys ?? p.key ?? '')
+				.split('|')
+				.map((k) => k.trim())
+				.find(Boolean) ?? null;
+
+		const base = titleFromFilename(filename);
+		const fallbackTitle = entries.length > 1 ? `${base} ${index + 1}` : base;
+		const song = finish({
+			title: (p.title ?? '').trim() || fallbackTitle,
+			author: clean(author, 200),
+			copyright: clean(copyright, 500),
+			ccli_number: clean(p.ccli ?? entry.ccliFromHeader, 80),
+			key: clean(key, 40),
+			sections,
+			source: filename
+		});
+		if (song) result.songs.push(song);
+		else result.errors.push(`${filename}: song ${index + 1} has no lyrics.`);
+	}
+
+	return result;
+}
+
 // ── Entry point ──────────────────────────────────────────────────────
 
 export function parseSongFile(filename: string, text: string): SongImportResult {
@@ -348,6 +487,12 @@ export function parseSongFile(filename: string, text: string): SongImportResult 
 	const trimmed = body.trimStart();
 	if (/\.xml$/i.test(filename) || /^<\?xml|^<song[\s>]/i.test(trimmed)) {
 		return parseOpenLyrics(body, filename);
+	}
+	if (
+		/\.usr$/i.test(filename) ||
+		(/^\[S(?:\s+[^\]]+)?\]/im.test(trimmed) && /^Words=/im.test(trimmed))
+	) {
+		return parseSongSelectUsr(body, filename);
 	}
 	return parseTextSongs(body, filename);
 }

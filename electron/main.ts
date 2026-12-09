@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createOperatorWindow } from './lib/windows/operator';
 import { registerDisplayHandlers } from './lib/ipc/displays';
 import { registerOutputHandlers } from './lib/ipc/output';
+import { closeLiveOutputWindow } from './lib/windows/live-output';
 import { registerStageHandlers } from './lib/ipc/stage';
 import { closeStageWindow } from './lib/windows/stage';
 import { registerDbHandlers } from './lib/ipc/db';
@@ -376,7 +377,11 @@ app.whenReady().then(() => {
 // Quit when all windows are closed (except on macOS)
 app.on('browser-window-created', (_event, win) => {
 	win.once('closed', () => {
-		if (win === mainWindow) closeStageWindow();
+		if (win === mainWindow) {
+			mainWindow = null;
+			closeLiveOutputWindow();
+			closeStageWindow();
+		}
 	});
 });
 app.on('window-all-closed', () => {

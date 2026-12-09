@@ -17,7 +17,7 @@ export function createOperatorWindow(): BrowserWindow {
 		minHeight: 600,
 		show: false,
 		title: 'PraiseDeck',
-		backgroundColor: '#0a2326',
+		backgroundColor: '#111317',
 		webPreferences: {
 			preload: path.join(__dirname, 'preload.cjs'),
 			contextIsolation: true,

@@ -524,7 +524,21 @@
 						</span>
 					</button>
 				{:else}
-					<p class="p-3 text-label text-ink-muted">No songs found.</p>
+					{#if songs.length === 0}
+						<div class="p-3 text-label text-ink-muted">
+							<p>No songs yet.</p>
+							<p class="mt-1">
+								<a
+									class="font-semibold text-primary hover:underline"
+									href={resolve('songs/import')}
+								>
+									Import SongSelect files or 30 starter hymns
+								</a>
+							</p>
+						</div>
+					{:else}
+						<p class="p-3 text-label text-ink-muted">No songs found.</p>
+					{/if}
 				{/each}
 			</div>
 		</aside>

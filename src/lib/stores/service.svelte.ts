@@ -186,6 +186,10 @@ class ServiceStore {
 		return this.items.find((i) => i.id === this.liveItemId) ?? null;
 	}
 
+	isItemLive(itemId: string): boolean {
+		return this.liveItemId === itemId || (this.rehearsing && this.realCursor?.itemId === itemId);
+	}
+
 	get selectedSlides(): Slide[] {
 		if (!this.selectedItem) return [];
 		return this.getItemSlides(this.selectedItem);
@@ -324,6 +328,8 @@ class ServiceStore {
 		this.selectedSlideIndex = 0;
 		this.liveItemId = null;
 		this.liveSlideIndex = 0;
+		this.rehearsing = false;
+		this.realCursor = null;
 		this.persistSession();
 	}
 
@@ -349,6 +355,12 @@ class ServiceStore {
 		this.selectedSlideIndex = Math.max(0, selectedSlideIndex);
 		this.liveItemId = this.items.some((item) => item.id === liveItemId) ? liveItemId : null;
 		this.liveSlideIndex = Math.max(0, liveSlideIndex);
+		if (
+			this.realCursor?.itemId &&
+			!this.items.some((item) => item.id === this.realCursor?.itemId)
+		) {
+			this.realCursor = { itemId: null, index: 0 };
+		}
 		this.persistSession();
 	}
 
@@ -622,7 +634,7 @@ class ServiceStore {
 		return this.runLiveAction(async () => {
 			const api = tryElectron();
 			if (!api || !this.currentService) return;
-			if (this.liveItemId === itemId)
+			if (this.isItemLive(itemId))
 				throw new Error('Move live output to another item before separating these slides.');
 			const ids = await api.db.serviceItems.separateSlides(itemId);
 			await this.refreshCurrentService();
@@ -633,10 +645,15 @@ class ServiceStore {
 	}
 
 	removeItem(itemId: string) {
-		if (this.liveItemId === itemId) this.publishEpoch++;
+		const removingPausedRealLive = this.rehearsing && this.realCursor?.itemId === itemId;
+		if (this.liveItemId === itemId || removingPausedRealLive) this.publishEpoch++;
 		return this.runLiveAction(async () => {
 			const api = tryElectron();
 			if (!api) return;
+			if (removingPausedRealLive) {
+				await outputStore.clearLive();
+				this.realCursor = { itemId: null, index: 0 };
+			}
 			if (this.liveItemId === itemId) {
 				if (!this.rehearsing) await outputStore.clearLive();
 				if (this.liveItemId === itemId) this.clearLiveSelection();
@@ -689,7 +706,7 @@ class ServiceStore {
 		const api = tryElectron();
 		const item = this.items.find((entry) => entry.id === itemId);
 		if (!api || !item || item.item_type !== 'song') throw new Error('Select a song to arrange.');
-		if (this.liveItemId === itemId)
+		if (this.isItemLive(itemId))
 			throw new Error('Take the song off live before changing its order.');
 		const data = { ...(parseCustomData(item.custom_data) ?? {}) };
 		if (arrangement && arrangement.length > 0) data.arrangement = arrangement;
@@ -822,6 +839,8 @@ class ServiceStore {
 		this.selectedSlideIndex = 0;
 		this.liveItemId = null;
 		this.liveSlideIndex = 0;
+		this.rehearsing = false;
+		this.realCursor = null;
 		this.slidesCache.clear();
 		try {
 			globalThis.localStorage?.removeItem(SESSION_KEY);

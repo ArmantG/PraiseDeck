@@ -13,7 +13,7 @@
 	/* ── Colors ────────────────────────────────────────────────────── */
 	--color-bg: #f4f5f7;
 	--color-surface: #f9fafb;
-	--color-surface-raised: #ffffff;
+	--color-surface-raised: #fcfdff;
 	--color-surface-muted: #eceff3;
 	--color-ink: #111827;
 	--color-ink-muted: #4b5563;
@@ -24,17 +24,20 @@
 	--color-chrome-border: #d5dce5;
 	--color-primary: #2557a7;
 	--color-primary-hover: #1d468a;
+	--color-primary-fill: var(--color-primary);
+	--color-primary-fill-hover: var(--color-primary-hover);
 	--color-primary-soft: #e8f0fb;
-	--color-on-primary: #ffffff;
+	--color-on-primary: #f8fafc;
 	--color-live: #15803d;
+	--color-live-fill: var(--color-live);
 	--color-live-soft: #e8f7ee;
-	--color-on-live: #ffffff;
+	--color-on-live: #f8fafc;
 	--color-ready: #9a5b13;
 	--color-ready-soft: #fef6e7;
-	--color-on-ready: #ffffff;
+	--color-on-ready: #f8fafc;
 	--color-danger: #b91c1c;
 	--color-danger-soft: #fdecec;
-	--color-on-danger: #ffffff;
+	--color-on-danger: #f8fafc;
 	--color-focus: #2563eb;
 
 	/* ── Typography ───────────────────────────────────────────────── */
@@ -138,11 +141,13 @@ body {
 }
 
 html[data-shell-theme='dark'] {
+	color-scheme: dark;
 	background: #111317;
 	color: #eef1f6;
 }
 
 html[data-shell-theme='light'] {
+	color-scheme: light;
 	background: #f4f5f7;
 	color: #111827;
 }
@@ -214,24 +219,24 @@ html[data-shell-theme='light'] {
 }
 
 .svoast.error {
-	background: color-mix(in oklch, var(--color-danger-soft) 52%, var(--color-surface-raised));
-	border-color: color-mix(in oklch, var(--color-danger) 28%, var(--color-border));
+	background: color-mix(in oklab, var(--color-danger-soft) 52%, var(--color-surface-raised));
+	border-color: color-mix(in oklab, var(--color-danger) 28%, var(--color-border));
 }
 
 .svoast.warning {
-	background: color-mix(in oklch, var(--color-ready-soft) 54%, var(--color-surface-raised));
-	border-color: color-mix(in oklch, var(--color-ready) 32%, var(--color-border));
+	background: color-mix(in oklab, var(--color-ready-soft) 54%, var(--color-surface-raised));
+	border-color: color-mix(in oklab, var(--color-ready) 32%, var(--color-border));
 }
 
 .svoast.success {
-	background: color-mix(in oklch, var(--color-live-soft) 58%, var(--color-surface-raised));
-	border-color: color-mix(in oklch, var(--color-live) 28%, var(--color-border));
+	background: color-mix(in oklab, var(--color-live-soft) 58%, var(--color-surface-raised));
+	border-color: color-mix(in oklab, var(--color-live) 28%, var(--color-border));
 }
 
 .svoast.info,
 .svoast.attention {
-	background: color-mix(in oklch, var(--color-primary-soft) 62%, var(--color-surface-raised));
-	border-color: color-mix(in oklch, var(--color-primary) 24%, var(--color-border));
+	background: color-mix(in oklab, var(--color-primary-soft) 62%, var(--color-surface-raised));
+	border-color: color-mix(in oklab, var(--color-primary) 24%, var(--color-border));
 }
 
 .svoast-message {
@@ -253,7 +258,7 @@ html[data-shell-theme='light'] {
 
 .svoast-container .svoast-dismiss.svoast-dismiss:hover {
 	color: var(--color-ink);
-	background: color-mix(in oklch, var(--color-ink) 8%, transparent);
+	background: color-mix(in oklab, var(--color-ink) 8%, transparent);
 }
 
 /* Scrollbar styling — calm console panels */
@@ -319,25 +324,25 @@ html[data-shell-theme='light'] {
 }
 
 .ds-pill.tone-live {
-	border-color: color-mix(in oklch, var(--color-live) 38%, transparent);
+	border-color: color-mix(in oklab, var(--color-live) 38%, transparent);
 	background: var(--color-live-soft);
 	color: var(--color-live);
 }
 
 .ds-pill.tone-primary {
-	border-color: color-mix(in oklch, var(--color-primary) 38%, transparent);
+	border-color: color-mix(in oklab, var(--color-primary) 38%, transparent);
 	background: var(--color-primary-soft);
 	color: var(--color-primary);
 }
 
 .ds-pill.tone-ready {
-	border-color: color-mix(in oklch, var(--color-ready) 38%, transparent);
+	border-color: color-mix(in oklab, var(--color-ready) 38%, transparent);
 	background: var(--color-ready-soft);
 	color: var(--color-ready);
 }
 
 .ds-pill.tone-danger {
-	border-color: color-mix(in oklch, var(--color-danger) 40%, transparent);
+	border-color: color-mix(in oklab, var(--color-danger) 40%, transparent);
 	background: var(--color-danger-soft);
 	color: var(--color-danger);
 }
@@ -348,10 +353,9 @@ html[data-shell-theme='light'] {
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px 16px;
-	border: 1px solid color-mix(in oklch, var(--color-danger) 36%, var(--color-border));
-	border-inline-start: 4px solid var(--color-danger);
+	border: 1px solid color-mix(in oklab, var(--color-danger) 42%, var(--color-border));
 	border-radius: var(--radius-md);
-	background: color-mix(in oklch, var(--color-danger-soft) 52%, var(--color-surface-raised));
+	background: color-mix(in oklab, var(--color-danger-soft) 52%, var(--color-surface-raised));
 	padding: 10px 14px;
 }
 
@@ -433,18 +437,18 @@ html[data-shell-theme='light'] {
 }
 
 .ds-btn-primary {
-	background: var(--color-primary);
+	background: var(--color-primary-fill);
 	color: var(--color-on-primary);
-	border: 1px solid color-mix(in oklch, var(--color-primary) 80%, black);
+	border: 1px solid color-mix(in oklab, var(--color-primary-fill) 80%, black);
 }
 .ds-btn-primary:hover:not(:disabled) {
-	background: var(--color-primary-hover);
+	background: var(--color-primary-fill-hover);
 }
 
 .ds-btn-live {
-	background: var(--color-live);
+	background: var(--color-live-fill);
 	color: var(--color-on-live);
-	border: 1px solid color-mix(in oklch, var(--color-live) 75%, black);
+	border: 1px solid color-mix(in oklab, var(--color-live-fill) 75%, black);
 	font-weight: 750;
 }
 .ds-btn-live:hover:not(:disabled) {
@@ -454,21 +458,28 @@ html[data-shell-theme='light'] {
 .ds-btn-neutral {
 	background: var(--color-surface-raised);
 	color: var(--color-ink);
-	border: 1px solid var(--color-control-border);
+	border: 1px solid color-mix(in srgb, var(--color-control-border) 58%, var(--color-border));
 }
 .ds-btn-neutral:hover:not(:disabled) {
 	background: var(--color-surface);
-	border-color: var(--color-ink-muted);
+	border-color: var(--color-control-border);
 }
 .ds-btn-neutral[aria-pressed='true'] {
 	border-color: var(--color-primary);
 	background: var(--color-primary-soft);
 }
+.ds-btn-neutral.ds-btn-subtle-danger {
+	color: var(--color-danger);
+}
+.ds-btn-neutral.ds-btn-subtle-danger:hover:not(:disabled) {
+	border-color: color-mix(in oklab, var(--color-danger) 55%, var(--color-border));
+	background: var(--color-danger-soft);
+}
 
 .ds-btn-danger {
 	background: var(--color-danger);
 	color: var(--color-on-danger);
-	border: 1px solid color-mix(in oklch, var(--color-danger) 75%, black);
+	border: 1px solid color-mix(in oklab, var(--color-danger) 75%, black);
 }
 .ds-btn-danger:hover:not(:disabled) {
 	filter: brightness(0.94);
@@ -535,7 +546,7 @@ html[data-shell-theme='light'] {
 	align-items: center;
 	gap: 8px;
 	padding: 5px 10px 5px 6px;
-	border: 1px solid color-mix(in oklch, var(--color-live) 34%, var(--color-border));
+	border: 1px solid color-mix(in oklab, var(--color-live) 34%, var(--color-border));
 	border-radius: var(--radius-md);
 	background: var(--color-live-soft);
 	color: var(--color-ink);
@@ -551,16 +562,16 @@ html[data-shell-theme='light'] {
 	color: #faf7f2;
 }
 .ds-output-status.is-error {
-	border-color: color-mix(in oklch, var(--color-danger) 36%, var(--color-border));
+	border-color: color-mix(in oklab, var(--color-danger) 36%, var(--color-border));
 	background: var(--color-danger-soft);
 }
 .ds-output-status.is-ready {
-	border-color: color-mix(in oklch, var(--color-ready) 36%, var(--color-border));
+	border-color: color-mix(in oklab, var(--color-ready) 36%, var(--color-border));
 	background: var(--color-ready-soft);
 	color: var(--color-ready);
 }
 .ds-output-status.is-test {
-	border-color: color-mix(in oklch, var(--color-ready) 36%, var(--color-border));
+	border-color: color-mix(in oklab, var(--color-ready) 36%, var(--color-border));
 	background: var(--color-ready-soft);
 	color: var(--color-ready);
 }
@@ -568,7 +579,7 @@ html[data-shell-theme='light'] {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	background: var(--color-live);
+	background: var(--color-live-fill);
 	color: var(--color-on-live);
 	border-radius: var(--radius-sm);
 	padding: 3px 8px;
@@ -602,7 +613,6 @@ html[data-shell-theme='light'] {
 	gap: 10px;
 	padding: 9px 11px;
 	border: 1px solid transparent;
-	border-inline-start: 3px solid transparent;
 	border-radius: var(--radius-sm);
 	background: transparent;
 	color: var(--color-ink);
@@ -617,13 +627,11 @@ html[data-shell-theme='light'] {
 	border-color: var(--color-border);
 }
 .ds-service-row.is-selected {
-	border-color: color-mix(in oklch, var(--color-primary) 34%, var(--color-border));
-	border-inline-start-color: var(--color-primary);
+	border-color: color-mix(in oklab, var(--color-primary) 42%, var(--color-border));
 	background: var(--color-primary-soft);
 }
 .ds-service-row.is-live {
-	border-color: color-mix(in oklch, var(--color-live) 38%, var(--color-border));
-	border-inline-start-color: var(--color-live);
+	border-color: color-mix(in oklab, var(--color-live) 45%, var(--color-border));
 	background: var(--color-live-soft);
 }
 .ds-service-row strong {
@@ -736,12 +744,12 @@ html[data-shell-theme='light'] {
 .ds-preview-frame.is-live {
 	border-color: var(--color-live);
 	border-width: 2px;
-	box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-live) 30%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-live) 30%, transparent);
 }
 .ds-preview-frame.is-selected {
 	border-color: var(--color-primary);
 	border-width: 2px;
-	box-shadow: 0 0 0 1px color-mix(in oklch, var(--color-primary) 26%, transparent);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 26%, transparent);
 }
 
 /* ── Empty States ─────────────────────────────────────────────────── */

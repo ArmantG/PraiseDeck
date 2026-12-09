@@ -165,6 +165,8 @@ export interface ElectronAPI {
 	stage: {
 		open: () => Promise<void>;
 		close: () => Promise<void>;
+		isOpen: () => Promise<boolean>;
+		onStateChange: (callback: (open: boolean) => void) => () => void;
 		publish: (payload: StagePayload | null) => Promise<void>;
 	};
 
