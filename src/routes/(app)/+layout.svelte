@@ -133,19 +133,6 @@
 		}
 	}
 
-	async function openSponsor() {
-		try {
-			const api = tryElectron();
-			if (!api) {
-				shellError = 'Open GitHub Sponsors from the desktop app.';
-				return;
-			}
-			await api.updates.openProjectLink('sponsor');
-		} catch {
-			shellError = 'Could not open the GitHub Sponsors page.';
-		}
-	}
-
 	async function runOutputCommand(action: () => Promise<void>, fallback: string) {
 		shellError = '';
 		try {
@@ -298,14 +285,13 @@
 						<option value="light">Light</option>
 					</select>
 				</label>
-				<button
-					type="button"
-					class="operator-sponsor-link flex min-h-8.5 w-full items-center gap-2 rounded-md border border-transparent px-2.5 py-1.5 text-left text-label transition-colors"
-					onclick={openSponsor}
+				<a
+					href={resolve('diagnostics')}
+					class="operator-sponsor-link flex min-h-8.5 w-full items-center gap-2 rounded-md border border-transparent px-2.5 py-1.5 text-left text-label no-underline transition-colors"
 				>
 					<Icon name="heart" size={14} />
 					<span>Support PraiseDeck</span>
-				</button>
+				</a>
 			</div>
 		</aside>
 		<main id="main-content" tabindex="-1" class="min-w-0 flex-1 overflow-auto focus:outline-none">

@@ -94,7 +94,7 @@
 		await runOperation(() => api.ops.copyDiagnostics());
 	}
 
-	async function openProjectLink(target: 'sponsor' | 'repository') {
+	async function openProjectLink(target: 'sponsor' | 'paystack' | 'repository') {
 		const api = tryElectron();
 		error = '';
 		if (!api) {
@@ -277,16 +277,20 @@
 				{/if}
 			</section>
 
-			<section class="ds-card p-5">
+			<section id="support" class="ds-card scroll-mt-4 p-5">
 				<div>
 					<h3 class="text-title font-bold text-ink">About and support</h3>
 					<p class="mt-1 text-body text-ink-muted">
 						PraiseDeck is free and open source, with no paid tiers or support obligations. If it has
-						been helpful for your church, you can leave a voluntary tip on GitHub Sponsors or view
-						the source on GitHub.
+						been helpful for your church, you can leave a voluntary tip via Paystack (ZAR / card, no
+						account required) or GitHub Sponsors, or view the source on GitHub.
 					</p>
 				</div>
 				<div class="mt-4 flex flex-wrap gap-2">
+					<Button variant="neutral" onclick={() => openProjectLink('paystack')}>
+						<Icon name="heart" size={15} />
+						<span>Support via Paystack</span>
+					</Button>
 					<Button variant="neutral" onclick={() => openProjectLink('sponsor')}>
 						<Icon name="heart" size={15} />
 						<span>Sponsor on GitHub</span>

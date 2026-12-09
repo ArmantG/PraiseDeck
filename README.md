@@ -10,7 +10,10 @@ If you run into a major bug, feel free to open an Issue. If you want new feature
 
 ## Support
 
-PraiseDeck is completely free and open source, with no paid tiers or support obligations. If it has been helpful for your church and you'd like to leave a voluntary tip, you can support the project via [GitHub Sponsors](https://github.com/sponsors/ArmantG).
+PraiseDeck is completely free and open source, with no paid tiers or support obligations. If it has been helpful for your church and you'd like to leave a voluntary tip, you can support the project via:
+
+- **[Paystack](https://paystack.shop/pay/praisedeck)** — ZAR / international cards, no account required
+- **[GitHub Sponsors](https://github.com/sponsors/ArmantG)** — one-time or monthly sponsorship
 
 ## Features
 
