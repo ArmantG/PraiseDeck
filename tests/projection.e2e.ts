@@ -62,8 +62,8 @@ async function project(
 test('the operator theme persists independently of the live slide', async () => {
 	const themePicker = operator.getByRole('combobox', { name: 'App theme' });
 	const shell = operator.locator('[data-operator-theme]');
-	await expect(themePicker).toHaveValue('sunset');
-	await expect(shell).toHaveCSS('background-color', 'rgb(10, 35, 38)');
+	await expect(themePicker).toHaveValue('dark');
+	await expect(shell).toHaveCSS('background-color', 'rgb(17, 19, 23)');
 
 	await project('Grace and peace');
 	const liveSlide = live.locator('.slide-output-copy-text');
@@ -73,15 +73,15 @@ test('the operator theme persists independently of the live slide', async () => 
 		(element) => getComputedStyle(element).backgroundColor
 	);
 
-	await themePicker.selectOption('classic');
-	await expect(shell).toHaveAttribute('data-operator-theme', 'classic');
+	await themePicker.selectOption('light');
+	await expect(shell).toHaveAttribute('data-operator-theme', 'light');
 	await expect(liveSlide).toHaveText('Grace and peace');
 	await expect(liveSlide).toHaveCSS('color', slideColor);
 	await expect(liveBackground).toHaveCSS('background-color', slideBackgroundColor);
 	await expect(live.locator('[data-operator-theme]')).toHaveCount(0);
 
 	await operator.reload();
-	await expect(themePicker).toHaveValue('classic');
+	await expect(themePicker).toHaveValue('light');
 });
 
 test('long text fits inside the projection canvas', async () => {

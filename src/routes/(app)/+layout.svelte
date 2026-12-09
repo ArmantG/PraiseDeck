@@ -15,7 +15,7 @@
 	import type { UpdateInfo } from '#lib/types.ts';
 	import './operator.css';
 
-	type OperatorTheme = 'sunset' | 'classic';
+	type OperatorTheme = 'dark' | 'light';
 	const themeKey = 'praisedeck:operator-theme';
 
 	let { children } = $props();
@@ -43,11 +43,12 @@
 	);
 
 	function readOperatorTheme(): OperatorTheme {
-		if (!browser) return 'sunset';
+		if (!browser) return 'dark';
 		try {
-			return localStorage.getItem(themeKey) === 'classic' ? 'classic' : 'sunset';
+			const stored = localStorage.getItem(themeKey);
+			return stored === 'light' || stored === 'classic' ? 'light' : 'dark';
 		} catch {
-			return 'sunset';
+			return 'dark';
 		}
 	}
 
@@ -57,7 +58,7 @@
 	}
 
 	function changeOperatorTheme(event: Event & { currentTarget: HTMLSelectElement }) {
-		operatorTheme = event.currentTarget.value === 'classic' ? 'classic' : 'sunset';
+		operatorTheme = event.currentTarget.value === 'light' ? 'light' : 'dark';
 		syncDocumentTheme(operatorTheme);
 		try {
 			localStorage.setItem(themeKey, operatorTheme);
@@ -278,8 +279,8 @@
 			>
 				<span>App theme</span>
 				<select value={operatorTheme} onchange={changeOperatorTheme}>
-					<option value="sunset">Sunset</option>
-					<option value="classic">Classic</option>
+					<option value="dark">Dark</option>
+					<option value="light">Light</option>
 				</select>
 			</label>
 		</aside>
