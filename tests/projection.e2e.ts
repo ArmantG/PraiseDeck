@@ -189,13 +189,19 @@ test('saved Inter styles use the bundled font', async () => {
 test('text placement is independent of output window size', async () => {
 	await project('Grace and peace', '18vh 88px 36vh');
 	const positions: string[] = [];
-	for (const height of [600, 900]) {
-		await app.evaluate(({ BrowserWindow }, height) => {
-			BrowserWindow.getAllWindows()
-				.find((w) => w.webContents.getURL().includes('/live'))!
-				.setContentSize(1066, height);
-		}, height);
-		await live.waitForFunction((height) => innerHeight === height, height);
+	for (const [width, height] of [
+		[640, 360],
+		[960, 540]
+	]) {
+		await app.evaluate(
+			({ BrowserWindow }, { width, height }) => {
+				BrowserWindow.getAllWindows()
+					.find((w) => w.webContents.getURL().includes('/live'))!
+					.setContentSize(width, height);
+			},
+			{ width, height }
+		);
+		await live.waitForFunction((target) => innerHeight === target, height);
 		positions.push(
 			await live.locator('.slide-output-text').evaluate((el) => getComputedStyle(el).padding)
 		);
