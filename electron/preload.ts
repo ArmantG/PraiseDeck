@@ -121,6 +121,15 @@ const api: ElectronAPI = {
 	stage: {
 		open: () => ipcRenderer.invoke('stage:open'),
 		close: () => ipcRenderer.invoke('stage:close'),
+		isOpen: () => ipcRenderer.invoke('stage:isOpen'),
+		onStateChange: (callback) => {
+			const handler = (_event: unknown, open: boolean) => callback(open);
+			ipcRenderer.on('stage:stateChange', handler);
+			void ipcRenderer.invoke('stage:onStateChange').catch(() => {});
+			return () => {
+				ipcRenderer.removeListener('stage:stateChange', handler);
+			};
+		},
 		publish: (payload) => ipcRenderer.invoke('stage:publish', payload)
 	},
 

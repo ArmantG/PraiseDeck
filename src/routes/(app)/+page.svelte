@@ -539,7 +539,6 @@
 
 <div class="flex h-full flex-col">
 	<ToastRelay {error} {message} />
-	<FirstRunGuide hasServices={services.length > 0} />
 
 	<!-- Header -->
 	<div class="ds-page-header">
@@ -601,7 +600,8 @@
 	</div>
 
 	<div class="flex-1 overflow-auto p-6">
-		<div class="mx-auto flex max-w-6xl flex-col gap-8">
+		<div class="mx-auto flex max-w-6xl flex-col gap-6">
+			<FirstRunGuide hasServices={services.length > 0} />
 			{#if activeService}
 				<section
 					aria-label="Active service"
@@ -676,7 +676,7 @@
 							<h3 class="text-title font-bold text-ink">Service templates</h3>
 							<p class="text-label text-ink-muted">Start a fresh service from a saved outline.</p>
 						</div>
-						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 							{#each templateServices as service (service.id)}
 								<article class="ds-card flex flex-col justify-between p-4">
 									<div>
@@ -780,7 +780,7 @@
 							Open, rename, duplicate, or promote a service into a reusable template.
 						</p>
 					</div>
-					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
 						{#each recentServices as service (service.id)}
 							<article
 								class={[
@@ -885,7 +885,8 @@
 											</Button>
 											<Button
 												size="sm"
-												variant="danger"
+												variant="neutral"
+												class="ds-btn-subtle-danger"
 												onclick={() => requestArchive(service)}
 												disabled={busyServiceId === service.id}
 											>
@@ -902,15 +903,17 @@
 
 			<!-- Starter templates & Libraries -->
 			<section class="grid gap-6 lg:grid-cols-2">
-				<div class="ds-card p-4">
-					<h3 class="text-title font-bold text-ink">Starter service templates</h3>
-					<p class="mt-1 text-label text-ink-muted">
-						Generate reusable slide outlines for common gatherings.
-					</p>
-					<div class="mt-4 grid gap-2.5">
+				<div class="ds-card overflow-hidden">
+					<div class="border-b border-border px-5 py-4">
+						<h3 class="text-title font-bold text-ink">Starter service templates</h3>
+						<p class="mt-1 text-label text-ink-muted">
+							Generate reusable slide outlines for common gatherings.
+						</p>
+					</div>
+					<div class="divide-y divide-border">
 						{#each TEMPLATE_PRESETS as preset (preset.name)}
 							<div
-								class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5"
+								class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-surface"
 							>
 								<div class="min-w-0 flex-1">
 									<p class="text-body font-semibold text-ink">{preset.name}</p>
@@ -930,16 +933,18 @@
 					</div>
 				</div>
 
-				<div class="ds-card p-4">
-					<h3 class="text-title font-bold text-ink">Preparation & libraries</h3>
-					<p class="mt-1 text-label text-ink-muted">
-						Jump directly to songs, scripture, media, pre-flight checks, or backups.
-					</p>
-					<div class="mt-4 grid gap-2">
+				<div class="ds-card overflow-hidden">
+					<div class="border-b border-border px-5 py-4">
+						<h3 class="text-title font-bold text-ink">Preparation & libraries</h3>
+						<p class="mt-1 text-label text-ink-muted">
+							Jump directly to songs, scripture, media, pre-flight checks, or backups.
+						</p>
+					</div>
+					<div class="divide-y divide-border">
 						{#each WORKSPACE_LINKS as link (link.href)}
 							<a
 								href={resolve(link.href)}
-								class="flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2.5 text-ink no-underline transition-colors hover:border-ink-muted hover:bg-surface-raised"
+								class="flex items-center justify-between gap-3 px-5 py-3 text-ink no-underline transition-colors hover:bg-surface"
 							>
 								<div class="flex min-w-0 items-center gap-3">
 									<span
@@ -958,27 +963,6 @@
 					</div>
 				</div>
 			</section>
-		</div>
-	</div>
-
-	<!-- Compact bottom action bar -->
-	<div
-		class="shrink-0 border-t border-border bg-surface-raised px-6 py-2.5 shadow-(--surface-highlight)"
-	>
-		<div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-			<p class="text-label text-ink-muted">
-				Services save automatically to your local PraiseDeck library.
-			</p>
-			<div class="flex flex-wrap items-center gap-2">
-				<Button variant="primary" onclick={startCreateService}>
-					<Icon name="plus" size={15} />
-					<span>Create service</span>
-				</Button>
-				<Button variant="neutral" onclick={handleCreateDemoService} disabled={isCreatingDemo}>
-					<Icon name="sparkles" size={15} />
-					<span>{isCreatingDemo ? 'Creating demo...' : 'Create demo service'}</span>
-				</Button>
-			</div>
 		</div>
 	</div>
 </div>

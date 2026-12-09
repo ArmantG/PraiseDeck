@@ -540,7 +540,7 @@
 		text-transform: uppercase;
 	}
 	.notes-countdown.warning {
-		border-color: color-mix(in oklch, var(--notes-gold) 45%, var(--notes-border));
+		border-color: color-mix(in oklab, var(--notes-gold) 45%, var(--notes-border));
 	}
 	.notes-countdown.warning > span {
 		color: var(--notes-gold);

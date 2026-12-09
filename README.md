@@ -11,7 +11,7 @@ If you run into a major bug, feel free to open an Issue. If you want new feature
 ## Features
 
 - **Service Planning:** Save service orders with songs, Bible passages, custom slide groups, and media items, plus reusable service templates and a one-click demo service.
-- **Song Library & Arrangements:** Reusable song sections, bulk import (OpenLyrics/OpenLP XML, ChordPro, plain text, and multi-song files separated by `---` with duplicate review), and per-service song section ordering without altering the library song.
+- **Song Library & Arrangements:** Reusable song sections, bulk import (CCLI SongSelect `.usr` and `.txt`, OpenLyrics/OpenLP XML, ChordPro, plain text, multi-song files separated by `---` with duplicate review), an optional one-click pack of 30 public-domain starter hymns, and per-service song section ordering without altering the library song.
 - **Bible Library & Search:** Ships with the public-domain King James Version (66 books, installed on first launch), supports importing OSIS, Zefania, OpenSong, and simple Bible XML files, and provides quick reference search (`John 3`, `John 3:16`, `Jn 3.16`, `Matt 5:1-12`, `Psalm 23`).
 - **Media & Subtitles:** Manage images, video, and audio, attach SRT/WebVTT subtitles, catch missing media in Readiness checks, and relink moved files.
 - **Live Output Window:** Frameless projection window with multi-display targeting, fullscreen with `Escape` recovery, plus `Blank`, `Hide`, `Freeze`, `Logo`, and `Test Pattern` controls. Operator theme changes never leak onto live slides.

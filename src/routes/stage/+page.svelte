@@ -93,11 +93,11 @@
 	}
 	.current-text {
 		margin: 0;
-		font-size: clamp(2rem, 7vmin, 5rem);
+		font-size: clamp(1.5rem, 5.2vmin, 3.75rem);
 		line-height: 1.2;
 		font-weight: 600;
 		white-space: pre-line;
-		overflow: hidden;
+		overflow-y: auto;
 	}
 	.idle {
 		margin: 0;

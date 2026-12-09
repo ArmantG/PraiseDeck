@@ -23,7 +23,8 @@ test.beforeEach(async () => {
 		env: {
 			...process.env,
 			CHURCH_PRESENTATION_DB_PATH: path.join(temporaryDirectory, 'test.db'),
-			CHURCH_PRESENTATION_FORCE_PACKAGED_RUNTIME: '1'
+			CHURCH_PRESENTATION_FORCE_PACKAGED_RUNTIME: '1',
+			PRAISEDECK_SKIP_BUNDLED_BIBLE: '1'
 		}
 	});
 	operator = await app.firstWindow();

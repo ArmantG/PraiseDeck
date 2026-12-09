@@ -927,6 +927,8 @@ function makeBibleSlides(
 }
 
 function registerBibleHandlers() {
+	let bundledInstallInFlight: Promise<BibleImportResult | null> | null = null;
+
 	ipcMain.handle('db:bibles:list', async (event): Promise<Bible[]> => {
 		assertOperatorSender(event);
 		const d = ensureDb();
@@ -949,29 +951,48 @@ function registerBibleHandlers() {
 		}
 	);
 
-	ipcMain.handle('db:bibles:installBundled', async (event): Promise<BibleImportResult | null> => {
+	ipcMain.handle('db:bibles:installBundled', (event): Promise<BibleImportResult | null> => {
 		assertOperatorSender(event);
-		ensureDb();
-		const raw = getRawDb();
-		const existing = raw
-			.prepare(
-				`SELECT id FROM bibles WHERE abbreviation = 'KJV' OR name LIKE '%King James%' LIMIT 1`
-			)
-			.get() as { id: string } | undefined;
-		if (existing) return null;
-		const base = app.isPackaged ? process.resourcesPath : app.getAppPath();
-		const file = path.join(base, app.isPackaged ? 'bibles' : 'resources/bibles', 'kjv.osis.xml');
-		if (!fs.existsSync(file)) throw new Error('The bundled King James Version is missing.');
-		const { bibleId, bookCount, verseCount } = await importBibleInBackground(
-			getDatabasePath(),
-			file
-		);
-		raw
-			.prepare(`UPDATE bibles SET name = ?, abbreviation = ?, license_note = ? WHERE id = ?`)
-			.run('King James Version', 'KJV', 'Public domain (bundled with PraiseDeck)', bibleId);
-		const bible = dSelectBible(bibleId);
-		if (!bible) throw new Error('Bible imported but could not be loaded.');
-		return { bible, bookCount, verseCount };
+		if (process.env['PRAISEDECK_SKIP_BUNDLED_BIBLE'] === '1') return Promise.resolve(null);
+		if (bundledInstallInFlight) return bundledInstallInFlight;
+
+		bundledInstallInFlight = (async () => {
+			ensureDb();
+			const raw = getRawDb();
+			const marker = path.join(app.getPath('userData'), 'bundled-kjv-installed');
+			const existing = raw
+				.prepare(
+					`SELECT id FROM bibles WHERE abbreviation = 'KJV' OR name LIKE '%King James%' LIMIT 1`
+				)
+				.get() as { id: string } | undefined;
+			if (existing || fs.existsSync(marker)) return null;
+
+			const candidates = app.isPackaged
+				? [path.join(process.resourcesPath, 'bibles', 'kjv.osis.xml')]
+				: [
+						path.join(app.getAppPath(), 'resources', 'bibles', 'kjv.osis.xml'),
+						path.resolve(app.getAppPath(), '..', '..', 'resources', 'bibles', 'kjv.osis.xml'),
+						path.join(process.cwd(), 'resources', 'bibles', 'kjv.osis.xml')
+					];
+			const file = candidates.find((candidate) => fs.existsSync(candidate));
+			if (!file) throw new Error('The bundled King James Version is missing.');
+
+			const { bibleId, bookCount, verseCount } = await importBibleInBackground(
+				getDatabasePath(),
+				file
+			);
+			raw
+				.prepare(`UPDATE bibles SET name = ?, abbreviation = ?, license_note = ? WHERE id = ?`)
+				.run('King James Version', 'KJV', 'Public domain (bundled with PraiseDeck)', bibleId);
+			fs.writeFileSync(marker, new Date().toISOString());
+			const bible = dSelectBible(bibleId);
+			if (!bible) throw new Error('Bible imported but could not be loaded.');
+			return { bible, bookCount, verseCount };
+		})().finally(() => {
+			bundledInstallInFlight = null;
+		});
+
+		return bundledInstallInFlight;
 	});
 
 	ipcMain.handle(

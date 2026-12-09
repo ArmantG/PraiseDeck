@@ -41,4 +41,24 @@ describe('parseReference', () => {
 	test('rejects invalid ranges', () => {
 		expect(() => parseReference('John 3:18-16')).toThrow('Check the Bible reference');
 	});
+
+	test('resolves common church abbreviations and spaced/unspaced numbered books', () => {
+		const cases: [string, string, number, number | null, number | null][] = [
+			['Psalm 23', 'psalms', 23, null, null],
+			['Song of Songs 2:1', 'song of solomon', 2, 1, 1],
+			['1 Sam 17:45', '1 samuel', 17, 45, 45],
+			['1Sam 17:45', '1 samuel', 17, 45, 45],
+			['1 Cor 13:4-7', '1 corinthians', 13, 4, 7],
+			['1Cor 13:4-7', '1 corinthians', 13, 4, 7],
+			['1 Jn 4:8', '1 john', 4, 8, 8],
+			['Phil 4:13', 'philippians', 4, 13, 13],
+			['Jas 1:5', 'james', 1, 5, 5],
+			['Rev 21:4', 'revelation', 21, 4, 4],
+			['Prov 3:5-6', 'proverbs', 3, 5, 6],
+			['Deut 6:4', 'deuteronomy', 6, 4, 4]
+		];
+		for (const [input, bookQuery, chapter, startVerse, endVerse] of cases) {
+			expect(parseReference(input)).toEqual({ bookQuery, chapter, startVerse, endVerse });
+		}
+	});
 });

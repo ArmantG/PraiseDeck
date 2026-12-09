@@ -5,8 +5,10 @@ import { assertOperatorSender, assertTrustedSender } from './senders';
 import {
 	closeStageWindow,
 	getLastStagePayload,
+	isStageWindowOpen,
 	openStageWindow,
-	publishStage
+	publishStage,
+	subscribeStageState
 } from '../windows/stage';
 
 const MAX_TEXT = 4000;
@@ -27,6 +29,8 @@ function cleanSlide(value: unknown): StageSlideText | null {
 }
 
 export function registerStageHandlers() {
+	const stateSubscriptions = new Map<number, () => void>();
+
 	ipcMain.handle('stage:open', (event) => {
 		assertOperatorSender(event);
 		openStageWindow();
@@ -34,6 +38,29 @@ export function registerStageHandlers() {
 	ipcMain.handle('stage:close', (event) => {
 		assertOperatorSender(event);
 		closeStageWindow();
+	});
+	ipcMain.handle('stage:isOpen', (event) => {
+		assertOperatorSender(event);
+		return isStageWindowOpen();
+	});
+	ipcMain.handle('stage:onStateChange', (event) => {
+		assertOperatorSender(event);
+		const sender = event.sender;
+		const id = sender.id;
+		stateSubscriptions.get(id)?.();
+		const unsubscribe = subscribeStageState((open) => {
+			if (!sender.isDestroyed()) {
+				sender.send('stage:stateChange', open);
+			}
+		});
+		const cleanup = () => {
+			if (stateSubscriptions.get(id) !== cleanup) return;
+			stateSubscriptions.delete(id);
+			sender.removeListener('destroyed', cleanup);
+			unsubscribe();
+		};
+		stateSubscriptions.set(id, cleanup);
+		sender.once('destroyed', cleanup);
 	});
 	ipcMain.handle('stage:publish', (event, payload: StagePayload | null) => {
 		assertOperatorSender(event);
