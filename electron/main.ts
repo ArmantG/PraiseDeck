@@ -248,10 +248,13 @@ app.whenReady().then(() => {
 						absolute = resolveBuildPath('index.html');
 						data = await fs.promises.readFile(absolute);
 					}
+					const contentType = MIME_TYPES[path.extname(absolute)] || 'application/octet-stream';
+					const [mimeType] = contentType.split(';');
 					callback({
 						statusCode: 200,
 						data,
-						mimeType: MIME_TYPES[path.extname(absolute)] || 'application/octet-stream',
+						mimeType: mimeType.trim(),
+						charset: contentType.includes('utf-8') ? 'utf-8' : undefined,
 						headers: { 'Content-Security-Policy': CSP }
 					});
 				} catch {

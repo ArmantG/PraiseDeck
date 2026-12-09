@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { assertOperatorSender } from './senders';
 import { app, clipboard, dialog, ipcMain, screen } from 'electron';
 import fs from 'node:fs';

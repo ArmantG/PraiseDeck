@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-const genId = () => crypto.randomUUID();
+const genId = () => randomUUID();
 const now = () => Date.now();
 
 // ── Themes ───────────────────────────────────────────────────────────

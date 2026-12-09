@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { ipcMain, screen } from 'electron';
 import type { DisplayInfo } from '../../../src/lib/types';
 import { outputState } from '../output-state';

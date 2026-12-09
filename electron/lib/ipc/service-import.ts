@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import type Database from 'better-sqlite3';
 import type { ServiceBundle, OperationResult } from '../../../src/lib/types';

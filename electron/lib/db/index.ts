@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { app } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
