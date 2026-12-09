@@ -1,6 +1,12 @@
 import { ipcMain, shell } from 'electron';
 import { assertOperatorSender } from './senders';
-import { checkForUpdate, isReleasePageUrl, type UpdateInfo } from '../update-check';
+import {
+	checkForUpdate,
+	getProjectLinkUrl,
+	isReleasePageUrl,
+	type ProjectLinkTarget,
+	type UpdateInfo
+} from '../update-check';
 
 export function registerUpdateHandlers() {
 	ipcMain.handle('updates:check', async (event): Promise<UpdateInfo | null> => {
@@ -14,4 +20,14 @@ export function registerUpdateHandlers() {
 			throw new Error('Invalid download link.');
 		await shell.openExternal(url);
 	});
+
+	ipcMain.handle(
+		'updates:openProjectLink',
+		async (event, target: ProjectLinkTarget): Promise<void> => {
+			assertOperatorSender(event);
+			const url = getProjectLinkUrl(target);
+			if (!url) throw new Error('Invalid project link.');
+			await shell.openExternal(url);
+		}
+	);
 }

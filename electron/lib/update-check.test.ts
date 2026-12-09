@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('electron', () => ({ app: { getVersion: () => '0.0.4' } }));
 
-const { compareVersions, updateFromRelease, isReleasePageUrl } = await import('./update-check');
+const { compareVersions, updateFromRelease, isReleasePageUrl, getProjectLinkUrl, SPONSOR_URL } =
+	await import('./update-check');
 
 const repo = 'o/r';
 const release = (over: Record<string, unknown> = {}) => ({
@@ -40,5 +41,13 @@ describe('isReleasePageUrl', () => {
 		expect(isReleasePageUrl('https://github.com/o/r/releases/latest', repo)).toBe(true);
 		expect(isReleasePageUrl('http://github.com/o/r/releases', repo)).toBe(false);
 		expect(isReleasePageUrl('https://github.com/o/other/releases', repo)).toBe(false);
+	});
+});
+
+describe('getProjectLinkUrl', () => {
+	it('returns allowlisted URLs for known targets and null otherwise', () => {
+		expect(getProjectLinkUrl('sponsor')).toBe(SPONSOR_URL);
+		expect(getProjectLinkUrl('repository', 'o/r')).toBe('https://github.com/o/r');
+		expect(getProjectLinkUrl('evil' as never)).toBeNull();
 	});
 });

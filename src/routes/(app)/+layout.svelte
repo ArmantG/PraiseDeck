@@ -133,6 +133,19 @@
 		}
 	}
 
+	async function openSponsor() {
+		try {
+			const api = tryElectron();
+			if (!api) {
+				shellError = 'Open GitHub Sponsors from the desktop app.';
+				return;
+			}
+			await api.updates.openProjectLink('sponsor');
+		} catch {
+			shellError = 'Could not open the GitHub Sponsors page.';
+		}
+	}
+
 	async function runOutputCommand(action: () => Promise<void>, fallback: string) {
 		shellError = '';
 		try {
@@ -277,15 +290,23 @@
 			class="operator-rail flex w-56 shrink-0 flex-col overflow-y-auto border-r border-chrome-border bg-chrome"
 		>
 			<Nav />
-			<label
-				class="operator-theme-picker mt-auto grid gap-2 border-t border-chrome-border p-4 text-label"
-			>
-				<span>App theme</span>
-				<select value={operatorTheme} onchange={changeOperatorTheme}>
-					<option value="dark">Dark</option>
-					<option value="light">Light</option>
-				</select>
-			</label>
+			<div class="operator-rail-footer mt-auto grid gap-3 border-t border-chrome-border p-4">
+				<label class="operator-theme-picker grid gap-2 text-label">
+					<span>App theme</span>
+					<select value={operatorTheme} onchange={changeOperatorTheme}>
+						<option value="dark">Dark</option>
+						<option value="light">Light</option>
+					</select>
+				</label>
+				<button
+					type="button"
+					class="operator-sponsor-link flex min-h-8.5 w-full items-center gap-2 rounded-md border border-transparent px-2.5 py-1.5 text-left text-label transition-colors"
+					onclick={openSponsor}
+				>
+					<Icon name="heart" size={14} />
+					<span>Support PraiseDeck</span>
+				</button>
+			</div>
 		</aside>
 		<main id="main-content" tabindex="-1" class="min-w-0 flex-1 overflow-auto focus:outline-none">
 			{@render children()}

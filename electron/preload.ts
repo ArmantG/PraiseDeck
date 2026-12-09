@@ -135,7 +135,8 @@ const api: ElectronAPI = {
 
 	updates: {
 		check: () => ipcRenderer.invoke('updates:check'),
-		openDownload: (url) => ipcRenderer.invoke('updates:openDownload', url)
+		openDownload: (url) => ipcRenderer.invoke('updates:openDownload', url),
+		openProjectLink: (target) => ipcRenderer.invoke('updates:openProjectLink', target)
 	},
 
 	ops: {
