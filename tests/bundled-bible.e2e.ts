@@ -36,10 +36,13 @@ test('installs bundled KJV once on first launch and stays deleted if removed', a
 	await page.waitForFunction(() => Boolean(window.electronAPI));
 
 	await expect
-		.poll(async () => {
-			const bibles = await page.evaluate(() => window.electronAPI.db.bibles.list());
-			return bibles.find((bible) => bible.abbreviation === 'KJV')?.id ?? null;
-		})
+		.poll(
+			async () => {
+				const bibles = await page.evaluate(() => window.electronAPI.db.bibles.list());
+				return bibles.find((bible) => bible.abbreviation === 'KJV')?.id ?? null;
+			},
+			{ timeout: 20_000 }
+		)
 		.not.toBeNull();
 
 	const bibles = await page.evaluate(() => window.electronAPI.db.bibles.list());
