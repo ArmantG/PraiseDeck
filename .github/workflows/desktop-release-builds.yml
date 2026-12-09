@@ -124,6 +124,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install Playwright browsers
+        if: ${{ runner.os != 'Linux' }}
+        run: pnpm exec playwright install chromium
+
+      - name: Install Playwright browsers
+        if: ${{ runner.os == 'Linux' }}
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Verify release gate
         if: ${{ runner.os != 'Linux' }}
         run: pnpm run release:verify
@@ -181,7 +189,7 @@ jobs:
 
           notes_file="$(mktemp)"
           cat >"${notes_file}" <<NOTES
-          Free church presentation software: songs, scripture (King James included), service planning, rehearsal mode and a stage display for singers.
+          Free church presentation software: songs (with CCLI SongSelect import and 30 public-domain starter hymns), scripture (King James included), service planning, rehearsal mode, and a stage display for singers.
 
           Downloads:
           - windows-modern-x64: Windows 10/11 installer.
@@ -189,7 +197,7 @@ jobs:
           - mac-apple-silicon-arm64: Apple Silicon Mac DMG.
           - linux-x64: Linux AppImage.
 
-          The installers are not code-signed, so Windows shows a SmartScreen warning (More info, then Run anyway) and on a Mac you right-click the app and choose Open the first time.
+          The installers are not code-signed, so Windows shows a SmartScreen warning (More info, then Run anyway) and on a Mac, open the app once, dismiss the warning, then go to System Settings → Privacy & Security → Open Anyway.
 
           To update, download the newest release and replace the app. Your songs and services are kept.
           NOTES
